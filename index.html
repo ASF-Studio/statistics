@@ -63,8 +63,15 @@ async function call(body, auth) {
   const h = { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY };
   const { data: { session } } = await sb.auth.getSession();
   h.Authorization = "Bearer " + (auth && session ? session.access_token : SUPABASE_ANON_KEY);
-  const r = await fetch(SUPABASE_URL + "/functions/v1/crm-auth-guard", { method: "POST", headers: h, body: JSON.stringify(body) });
-  return { status: r.status, ...(await r.json()) };
+  if (SUPABASE_URL.includes("YOUR-PROJECT")) return { net: 1, error: "لم تضع SUPABASE_URL و SUPABASE_ANON_KEY في الصفحة" };
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+  try {
+    const r = await fetch(SUPABASE_URL + "/functions/v1/crm-auth-guard", { method: "POST", headers: h, body: JSON.stringify(body), signal: ac.signal });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 404) return { net: 1, error: "الدالة crm-auth-guard غير منشورة (404)" };
+    return { status: r.status, ...j };
+  } catch (e) { return { net: 1, error: e.name === "AbortError" ? "انتهت المهلة: السيرفر لا يستجيب" : "تعذر الاتصال: تحقق من الرابط/الدالة (CORS)" } }
+  finally { clearTimeout(tm) }
 }
 async function log(action_type, details) { await sb.from("crm_activity_logs").insert({ user_id: ME.id, action_type, details }) }
 
@@ -73,7 +80,7 @@ function stage1() {
   $("#lbox").innerHTML = `<h2 style="color:var(--g);margin-top:0">رمز الدخول الموحد للشركة</h2><input id="code" type="password" inputmode="numeric" placeholder="••••••"><br><br><button class="btn" style="width:100%" id="b1">متابعة</button>`;
   $("#b1").onclick = async () => {
     $("#b1").disabled = true; const r = await call({ action: "verify_code", code: $("#code").value });
-    if (r.ok) { CODE = $("#code").value; stage2() } else { toast("الرمز غير صحيح", 1); $("#b1").disabled = false }
+    if (r.ok) { CODE = $("#code").value; stage2() } else { toast(r.net ? r.error : "الرمز غير صحيح", 1); $("#b1").disabled = false }
   };
 }
 function stage2() {
