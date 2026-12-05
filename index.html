@@ -47,8 +47,10 @@ main{max-width:1150px;margin:0 auto;padding:18px}
 
 <script>
 // ===== ضع بيانات مشروع Supabase هنا =====
-const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
+let SUPABASE_URL = "https://cursiwpgzaisednzpjsi.supabase.co";
+let SUPABASE_ANON_KEY = "sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
+
+const NEEDS_SETUP = () => SUPABASE_URL.includes("YOUR-PROJECT") || SUPABASE_ANON_KEY.includes("YOUR-ANON");
 // =========================================
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s);
@@ -66,7 +68,7 @@ $("#modal").onclick = e => { if (e.target.id === "modal") closeM() };
 async function log(t, d) { try { await db.from("crm_activity_logs").insert({ user_id: ME.id, action_type: t, details: d }) } catch (e) { } }
 
 async function call(body, auth) {
-  if (SUPABASE_URL.includes("YOUR-PROJECT")) return { net: 1, error: "لم يتم ضبط SUPABASE_URL و SUPABASE_ANON_KEY" };
+  if (NEEDS_SETUP()) return { net: 1, error: "لم يتم ضبط الاتصال" };
   const h = { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY };
   if (auth) { const { data: { session } } = await db.auth.getSession(); if (session) h.Authorization = "Bearer " + session.access_token }
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
@@ -113,7 +115,17 @@ function countdown(s) {
 }
 async function logout() { await db.auth.signOut(); location.hash = ""; location.reload() }
 
+function setup() {
+  $("#login").style.display = "block"; $("#app").style.display = "none";
+  $("#lbox").innerHTML = `<h2>إعداد الاتصال بـ Supabase</h2><label>Project URL</label><input id="su" dir="ltr" placeholder="https://xxxx.supabase.co"><label>anon / public key</label><input id="sk" dir="ltr" placeholder="eyJ..."><br><br><button class="btn w" id="bs">حفظ ومتابعة</button>`;
+  $("#bs").onclick = () => {
+    const u = $("#su").value.trim().replace(/\/+$/, ""), k = $("#sk").value.trim();
+    if (!/^https:\/\/.+\.supabase\.co$/.test(u) || k.length < 40) return toast("تأكد من الرابط والمفتاح", 1);
+    localStorage.setItem("crm_url", u); localStorage.setItem("crm_key", k); location.reload();
+  };
+}
 async function boot() {
+  if (NEEDS_SETUP()) return setup();
   const { data: { session } } = await db.auth.getSession();
   if (!session) return stage1();
   const { data, error } = await db.from("crm_employees").select("*").eq("auth_user_id", session.user.id).maybeSingle();
