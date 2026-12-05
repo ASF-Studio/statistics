@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الموقع</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+<title>المباني العالمية</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--g:#0F4C3A;--gl:#E8F0EC;--bg:#F5F6F7;--b:#D9DEE2;--t:#1F2937;--m:#6B7280;--r:#A32020;--rad:8px;--sp:16px}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--t);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 button,input,select,textarea{font:inherit}
 a{color:var(--g)}
@@ -73,10 +73,15 @@ header{gap:8px}header .brand{font-size:16px}
 <div id="lock"><div><h1>تم حظرك مؤقتاً</h1><p>تجاوزت عدد المحاولات المسموحة للرقم الموحد</p><p>الوقت المتبقي للمحاولة من جديد</p><div id="lk">00:00</div></div></div>
 <div id="login"><div class="card" id="lbox"></div></div>
 <div id="app">
-<header><span class="brand">الموقع</span><span class="sp"></span><button class="btn o sm" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
+<header><span class="brand">المباني العالمية</span><span class="sp"></span><button class="btn o sm" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
 <main id="view"></main></div>
 
 <script>
+// منع التكبير (زوم)
+["gesturestart","gesturechange","gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault() }, { passive: false });
+document.addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault() }, { passive: false });
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) e.preventDefault() });
 const SUPABASE_URL = "https://cursiwpgzaisednzpjsi.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
 const FN = SUPABASE_URL + "/functions/v1/smooth-endpoint";
@@ -150,7 +155,7 @@ function stage1() {
   $("#pad").onclick = e => { const k = e.target.dataset.k; if (k !== undefined) press(k) };
   $("#b1").onclick = go; draw();
 }
-function askLogout() { modal(`<h3>تسجيل الخروج</h3><p>هل تريد الخروج من الموقع؟</p><div class="bar"><button class="btn d" onclick="logout()">نعم، خروج</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`) }
+function askLogout() { modal(`<h3>تسجيل الخروج</h3><p>هل تريد الخروج من المباني العالمية؟</p><div class="bar"><button class="btn d" onclick="logout()">نعم، خروج</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`) }
 async function logout() { await db.auth.signOut(); location.hash = ""; location.reload() }
 async function boot() {
   const { data: { session } } = await db.auth.getSession(); if (!session) return stage1();
@@ -195,7 +200,7 @@ const findC = id => (window._all || []).find(x => x.id === id) || {};
 // ---------- الصفحة الرئيسية ----------
 const srcList = v => String(v || "").split("|").map(x => x.trim()).filter(Boolean);
 async function home() {
-  $("#view").innerHTML = `<div class="card hero"><h2>مرحباً بك في الموقع</h2><p>اختر القسم المناسب للبدء.</p></div>
+  $("#view").innerHTML = `<div class="card hero"><h2>مرحباً بك في المباني العالمية</h2><p>اختر القسم المناسب للبدء.</p></div>
   <div class="cards">
   <div class="card tile" onclick="go('employees')"><div class="n">الموظفون</div><small>إدارة الموظفين وفتح صفحة كل موظف وعملائه.</small><div class="act"><span class="btn o w">فتح القسم</span></div></div>
   <div class="card tile" onclick="go('stats')"><div class="n">الإحصائيات</div><small>نظرة عامة على العملاء وأداء الموظفين.</small><div class="act"><span class="btn o w">فتح القسم</span></div></div>
