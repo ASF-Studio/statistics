@@ -5,239 +5,256 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-:root{--g:#0F4C3A;--gold:#B8963E;--bg:#F3F4F6;--w:#fff;--t:#1f2937;--m:#6b7280;--r:#b91c1c}
-*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tajawal,sans-serif;background:var(--bg);color:var(--t)}
+:root{--g:#0F4C3A;--gl:#E8F0EC;--bg:#F5F6F7;--b:#D9DEE2;--t:#1F2937;--m:#6B7280;--r:#A32020}
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--t)}
 button,input,select,textarea{font:inherit}
-.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}.btn.o{background:#fff;color:var(--g);border:1px solid var(--g)}.btn.d{background:var(--r)}.btn:disabled{opacity:.5}
-input,select,textarea{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:8px;background:#fff}
-label{display:block;font-size:13px;color:var(--m);margin:8px 0 3px}
-.card{background:var(--w);border-radius:12px;padding:16px;box-shadow:0 1px 3px #0001;margin-bottom:14px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.stat b{display:block;font-size:26px;color:var(--g)}.stat span{color:var(--m);font-size:13px}
-#login{max-width:380px;margin:12vh auto;padding:0 14px}
-#app{display:none;min-height:100vh}
-aside{position:fixed;inset:0 0 0 auto;width:230px;background:var(--g);color:#fff;padding:14px;transform:translateX(100%);transition:.25s;z-index:20}
-aside.open{transform:none}aside a{display:block;color:#e5efe9;padding:10px;border-radius:8px;text-decoration:none;cursor:pointer}aside a:hover,aside a.on{background:#ffffff22}
-main{padding:14px}header{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 14px;box-shadow:0 1px 3px #0001}
-header .sp{flex:1}.bell{position:relative;cursor:pointer;font-size:20px;background:none;border:0}.bell i{position:absolute;top:-4px;left:-4px;background:var(--gold);color:#fff;border-radius:99px;font-size:11px;padding:0 5px;font-style:normal}
-@media(min-width:900px){aside{transform:none}.menu{display:none}body.in main,body.in header{margin-right:230px}}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;text-align:right;border-bottom:1px solid #eee;white-space:nowrap}th{background:#f9fafb;color:var(--m)}
-.tag{background:#e7f1ec;color:var(--g);border-radius:99px;padding:2px 10px;font-size:12px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bar>*{flex:1;min-width:130px}
-#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}#modal>div{background:#fff;border-radius:12px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
-#toast{position:fixed;bottom:16px;left:16px;display:flex;flex-direction:column;gap:6px;z-index:99}#toast div{background:var(--g);color:#fff;padding:10px 14px;border-radius:8px}#toast .e{background:var(--r)}
-.spin{text-align:center;padding:30px;color:var(--m)}
-.docs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.docs iframe,.docs img{width:100%;height:220px;border:1px solid #eee;border-radius:8px;object-fit:contain}
+.btn{background:var(--g);color:#fff;border:1px solid var(--g);border-radius:6px;padding:8px 16px;cursor:pointer;font-weight:600}
+.btn:hover{opacity:.9}.btn.o{background:#fff;color:var(--g)}.btn.d{background:#fff;color:var(--r);border-color:var(--r)}.btn:disabled{opacity:.5;cursor:default}.btn.w{width:100%}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--b);border-radius:6px;background:#fff;color:var(--t)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gl);border-color:var(--g)}
+label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}
+h2{margin:0 0 14px;color:var(--g);font-size:20px}h3{margin:0 0 10px;color:var(--g)}
+.card{background:#fff;border:1px solid var(--b);border-radius:8px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.stat{text-align:center}.stat b{display:block;font-size:28px;color:var(--g)}.stat span{color:var(--m);font-size:13px}
+header{background:#fff;border-bottom:3px solid var(--g);padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+header .brand{font-weight:700;color:var(--g);font-size:18px}header .sp{flex:1}
+#nav{display:flex;gap:6px;flex-wrap:wrap}#nav button{background:#fff;border:1px solid var(--b);color:var(--t);border-radius:6px;padding:8px 18px;cursor:pointer;font-weight:600}
+#nav button.on{background:var(--g);border-color:var(--g);color:#fff}
+main{max-width:1150px;margin:0 auto;padding:18px}
+#login{max-width:400px;margin:12vh auto;padding:0 14px}#app{display:none}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text-align:right;border-bottom:1px solid #eceff1;white-space:nowrap}th{background:#F9FAFB;color:var(--m);font-weight:600}
+.tag{background:var(--gl);color:var(--g);border-radius:4px;padding:2px 10px;font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.bar>*{flex:1;min-width:130px}.bar>.btn{flex:0 0 auto}
 .two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.emp{border-right:5px solid var(--g);min-height:150px;display:flex;flex-direction:column;gap:6px;margin:0}
+.emp .n{font-size:19px;font-weight:700}.emp small{color:var(--m)}.emp .act{margin-top:auto;padding-top:8px}
+.frame{margin:0;padding:12px}.frame .img{border:1px solid var(--b);background:#FAFAFA;height:230px;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}
+.frame img{max-width:100%;max-height:100%;object-fit:contain}.frame .ttl{font-weight:600;margin:10px 0}.frame .row{display:flex;gap:8px;margin-bottom:8px}.frame .row .btn{flex:1}
+.docs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.docs iframe,.docs img{width:100%;height:220px;border:1px solid var(--b);border-radius:6px;object-fit:contain}
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}#modal>div{background:#fff;border-radius:8px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+#toast{position:fixed;bottom:16px;left:16px;display:flex;flex-direction:column;gap:6px;z-index:99}#toast div{background:var(--g);color:#fff;padding:10px 16px;border-radius:6px}#toast .e{background:var(--r)}
+.spin{text-align:center;padding:30px;color:var(--m)}
 </style></head><body>
 <div id="toast"></div><div id="modal"><div id="mb"></div></div>
-
 <div id="login"><div class="card" id="lbox"></div></div>
-
 <div id="app">
-<aside id="sb"><h3 style="margin:6px 8px 14px">نظام العملاء</h3><div id="nav"></div><a onclick="logout()">تسجيل الخروج</a></aside>
-<header><button class="btn o menu" onclick="sb.classList.toggle('open')">☰</button><b id="who"></b><span class="sp"></span><button class="bell" onclick="showNotes()">🔔<i id="nc">0</i></button></header>
+<header><span class="brand">نظام إدارة العملاء</span>
+<nav id="nav"></nav><span class="sp"></span><b id="who"></b><button class="btn o" onclick="logout()">خروج</button></header>
 <main id="view"></main></div>
 
 <script>
-// ===== إعدادات Supabase: ضع القيم الخاصة بمشروعك =====
+// ===== ضع بيانات مشروع Supabase هنا =====
 const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
 const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
-// ====================================================
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// =========================================
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const STATUS = ["جديد", "قيد المعالجة", "بانتظار المستندات", "مكتمل", "مرفوض"];
 const DOCS = ["ملف العميل", "تعريف بالراتب", "مدد وأجور", "مستندات أخرى"];
 const ROLES = { admin: "مدير", supervisor: "مشرف", employee: "موظف" };
-let ME = null, CODE = "", charts = [];
+let ME = null, CODE = "", charts = [], EMPS = [];
 const fmt = d => d ? new Date(d).toLocaleString("ar-SA") : "";
-function toast(m, err) { const d = document.createElement("div"); d.textContent = m; if (err) d.className = "e"; $("#toast").append(d); setTimeout(() => d.remove(), 3500) }
 const load = () => '<div class="spin">جارٍ التحميل…</div>';
-function modal(html) { $("#mb").innerHTML = html; $("#modal").style.display = "flex" }
+function toast(m, err) { const d = document.createElement("div"); d.textContent = m; if (err) d.className = "e"; $("#toast").append(d); setTimeout(() => d.remove(), 3500) }
+function modal(h) { $("#mb").innerHTML = h; $("#modal").style.display = "flex" }
 function closeM() { $("#modal").style.display = "none" }
 $("#modal").onclick = e => { if (e.target.id === "modal") closeM() };
+async function log(t, d) { try { await db.from("crm_activity_logs").insert({ user_id: ME.id, action_type: t, details: d }) } catch (e) { } }
+
 async function call(body, auth) {
-  const h = { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY };
-  const { data: { session } } = await sb.auth.getSession();
-  h.Authorization = "Bearer " + (auth && session ? session.access_token : SUPABASE_ANON_KEY);
-  if (SUPABASE_URL.includes("YOUR-PROJECT")) return { net: 1, error: "لم تضع SUPABASE_URL و SUPABASE_ANON_KEY في الصفحة" };
+  if (SUPABASE_URL.includes("YOUR-PROJECT")) return { net: 1, error: "لم يتم ضبط SUPABASE_URL و SUPABASE_ANON_KEY" };
+  const h = { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY };
+  if (auth) { const { data: { session } } = await db.auth.getSession(); if (session) h.Authorization = "Bearer " + session.access_token }
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
   try {
     const r = await fetch(SUPABASE_URL + "/functions/v1/crm-auth-guard", { method: "POST", headers: h, body: JSON.stringify(body), signal: ac.signal });
+    if (r.status === 404) return { net: 1, error: "الدالة crm-auth-guard غير منشورة" };
     const j = await r.json().catch(() => ({}));
-    if (r.status === 404) return { net: 1, error: "الدالة crm-auth-guard غير منشورة (404)" };
     return { status: r.status, ...j };
-  } catch (e) { return { net: 1, error: e.name === "AbortError" ? "انتهت المهلة: السيرفر لا يستجيب" : "تعذر الاتصال: تحقق من الرابط/الدالة (CORS)" } }
+  } catch (e) { return { net: 1, error: e.name === "AbortError" ? "انتهت المهلة، السيرفر لا يستجيب" : "تعذر الاتصال بالسيرفر" } }
   finally { clearTimeout(tm) }
 }
-async function log(action_type, details) { await sb.from("crm_activity_logs").insert({ user_id: ME.id, action_type, details }) }
 
-// ---------- Login ----------
+// ---------- الدخول ----------
 function stage1() {
-  $("#lbox").innerHTML = `<h2 style="color:var(--g);margin-top:0">رمز الدخول الموحد للشركة</h2><input id="code" type="password" inputmode="numeric" placeholder="••••••"><br><br><button class="btn" style="width:100%" id="b1">متابعة</button>`;
-  $("#b1").onclick = async () => {
-    $("#b1").disabled = true; const r = await call({ action: "verify_code", code: $("#code").value });
-    if (r.ok) { CODE = $("#code").value; stage2() } else { toast(r.net ? r.error : "الرمز غير صحيح", 1); $("#b1").disabled = false }
+  $("#login").style.display = "block"; $("#app").style.display = "none";
+  $("#lbox").innerHTML = `<h2>الرقم الموحد للشركة</h2><input id="code" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"><br><br><button class="btn w" id="b1">متابعة</button>`;
+  const go = async () => {
+    const v = $("#code").value.trim(); if (!v) return toast("أدخل الرقم الموحد", 1);
+    $("#b1").disabled = true; const r = await call({ action: "verify_code", code: v });
+    if (r.ok) { CODE = v; stage2() } else { toast(r.net ? r.error : "الرقم الموحد غير صحيح", 1); $("#b1").disabled = false }
   };
+  $("#b1").onclick = go; $("#code").onkeydown = e => e.key === "Enter" && go();
 }
 function stage2() {
-  $("#lbox").innerHTML = `<h2 style="color:var(--g);margin-top:0">تسجيل دخول الموظف</h2><label>البريد الإلكتروني</label><input id="em" type="email" dir="ltr"><label>كلمة المرور</label><input id="pw" type="password" dir="ltr"><div id="cd" style="color:var(--r);margin:8px 0"></div><button class="btn" style="width:100%" id="b2">دخول</button>`;
-  $("#b2").onclick = async () => {
+  $("#lbox").innerHTML = `<h2>تسجيل دخول الموظف</h2><label>البريد الإلكتروني</label><input id="em" type="email" dir="ltr"><label>كلمة المرور</label><input id="pw" type="password" dir="ltr"><div id="cd" style="color:var(--r);margin:8px 0"></div><button class="btn w" id="b2">دخول</button>`;
+  const go = async () => {
     $("#b2").disabled = true;
     const r = await call({ action: "login", code: CODE, email: $("#em").value, password: $("#pw").value });
-    if (r.session) { await sb.auth.setSession(r.session); return boot() }
-    toast(r.error || "خطأ", 1);
+    if (r.session) {
+      const { error } = await db.auth.setSession({ access_token: r.session.access_token, refresh_token: r.session.refresh_token });
+      if (error) { toast(error.message, 1); $("#b2").disabled = false; return }
+      return boot();
+    }
+    toast(r.error || "بيانات الدخول غير صحيحة", 1);
     if (r.remaining) countdown(r.remaining); else $("#b2").disabled = false;
   };
+  $("#b2").onclick = go; $("#pw").onkeydown = e => e.key === "Enter" && go();
 }
 function countdown(s) {
   const t = setInterval(() => {
-    $("#cd").textContent = `محظور — المتبقي ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    $("#cd").textContent = `محظور مؤقتاً — المتبقي ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     if (--s < 0) { clearInterval(t); $("#cd").textContent = ""; $("#b2").disabled = false }
   }, 1000);
 }
-async function logout() { await sb.auth.signOut(); location.hash = ""; location.reload() }
+async function logout() { await db.auth.signOut(); location.hash = ""; location.reload() }
 
 async function boot() {
-  const { data: { session } } = await sb.auth.getSession();
+  const { data: { session } } = await db.auth.getSession();
   if (!session) return stage1();
-  const { data } = await sb.from("crm_employees").select("*").eq("auth_user_id", session.user.id).maybeSingle();
-  if (!data || !data.is_active) { await sb.auth.signOut(); toast("الحساب غير مفعّل", 1); return stage1() }
-  ME = data; $("#login").style.display = "none"; $("#app").style.display = "block"; document.body.classList.add("in");
+  const { data, error } = await db.from("crm_employees").select("*").eq("auth_user_id", session.user.id).maybeSingle();
+  if (error || !data || !data.is_active) { await db.auth.signOut(); toast("الحساب غير مفعّل أو غير موجود", 1); return stage1() }
+  ME = data; $("#login").style.display = "none"; $("#app").style.display = "block";
   $("#who").textContent = `${ME.full_name} (${ROLES[ME.role]})`;
-  const items = [["dash", "لوحة التحكم"], ["crm_clients", "العملاء"]];
-  if (ME.role !== "employee") items.push(["logs", "سجل العمليات"], ["crm_employees", "الموظفون"]);
-  if (ME.role === "admin") items.push(["backup", "نسخة احتياطية"]);
-  $("#nav").innerHTML = items.map(([k, v]) => `<a data-k="${k}" onclick="location.hash='#/${k}'">${v}</a>`).join("");
-  loadNotes(); route();
+  $("#nav").innerHTML = [["home", "الصفحة الرئيسية"], ["stats", "الإحصائيات"], ["employees", "الموظفين"], ["photos", "الصور"]].map(([k, v]) => `<button data-k="${k}" onclick="location.hash='#/${k}'">${v}</button>`).join("");
+  route();
 }
 window.onhashchange = () => ME && route();
 function route() {
-  sb_close(); const p = location.hash.replace("#/", "").split("/");
-  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.k === p[0]));
+  const p = location.hash.replace("#/", "").split("/"), k = p[0] || "home";
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === (k === "client" ? "home" : k)));
   charts.forEach(c => c.destroy()); charts = [];
-  ({ dash, clients: p[1] ? profile : clients, logs, employees, backup }[p[0] || "dash"] || dash)(p[1]);
-}
-const sb_close = () => $("#sb").classList.remove("open");
-
-// ---------- Dashboard ----------
-async function dash() {
+  const f = { home, stats, employees, photos, client: profile }[k] || home;
   $("#view").innerHTML = load();
-  const [{ data: cl }, { data: emps }, { data: lg }] = await Promise.all([
-    sb.from("crm_clients").select("id,status,created_at,assigned_employee_id"),
-    sb.from("crm_employees").select("id,full_name"),
-    sb.from("crm_activity_logs").select("*, employees:crm_employees(full_name)").order("created_at", { ascending: false }).limit(8)]);
-  const n = s => cl.filter(c => c.status === s).length;
-  const perf = emps.map(e => { const m = cl.filter(c => c.assigned_employee_id === e.id); return { n: e.full_name, t: m.length, p: m.length ? Math.round(m.filter(c => c.status === "مكتمل").length * 100 / m.length) : 0 } }).filter(x => ME.role !== "employee" || x.t);
-  $("#view").innerHTML = `<div class="grid">${[["إجمالي العملاء", cl.length], ["جدد", n("جديد")], ["قيد المعالجة", n("قيد المعالجة")], ["مكتملون", n("مكتمل")], ["مرفوضون", n("مرفوض")]].map(([a, b]) => `<div class="card stat"><b>${b}</b><span>${a}</span></div>`).join("")}</div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div></div>
-  ${ME.role !== "employee" ? `<div class="card"><h3>أداء الموظفين</h3><div class="tw"><table><tr><th>الموظف</th><th>العملاء</th><th>نسبة الإنجاز</th></tr>${perf.map(x => `<tr><td>${esc(x.n)}</td><td>${x.t}</td><td>${x.p}%</td></tr>`).join("")}</table></div></div>` : ""}
-  <div class="card"><h3>آخر النشاطات</h3>${lg.map(l => `<div style="padding:6px 0;border-bottom:1px solid #eee"><b>${esc(l.employees?.full_name)}</b> — ${esc(l.action_type)}: ${esc(l.details)} <small style="color:var(--m)">${fmt(l.created_at)}</small></div>`).join("") || "لا توجد نشاطات"}</div>`;
-  const months = {}; cl.forEach(c => { const k = c.created_at.slice(0, 7); months[k] = (months[k] || 0) + 1 });
-  const ks = Object.keys(months).sort();
-  charts.push(new Chart($("#c1"), { type: "line", data: { labels: ks, datasets: [{ label: "نمو العملاء الشهري", data: ks.map(k => months[k]), borderColor: "#0F4C3A", tension: .3 }] } }));
-  charts.push(new Chart($("#c2"), { type: "doughnut", data: { labels: STATUS, datasets: [{ data: STATUS.map(n), backgroundColor: ["#0F4C3A", "#B8963E", "#9ca3af", "#34a07a", "#b91c1c"] }] } }));
+  f(p[1]).catch(e => { $("#view").innerHTML = `<div class="card">حدث خطأ: ${esc(e.message)}</div>` });
 }
 
-// ---------- Clients ----------
-let EMPS = [];
-async function clients() {
-  $("#view").innerHTML = load();
-  const [{ data: cl, error }, { data: em }] = await Promise.all([sb.from("crm_clients").select("*, employees:crm_employees(full_name)").order("created_at", { ascending: false }), sb.from("crm_employees").select("id,full_name,is_active")]);
-  if (error) return toast(error.message, 1); EMPS = em;
-  $("#view").innerHTML = `<div class="card"><div class="bar"><input id="q" placeholder="بحث بالاسم / الهوية / الجوال"><select id="fs"><option value="">كل الحالات</option>${STATUS.map(s => `<option>${s}</option>`).join("")}</select>${ME.role !== "employee" ? `<select id="fe"><option value="">كل الموظفين</option>${em.map(e => `<option value="${e.id}">${esc(e.full_name)}</option>`).join("")}</select>` : ""}<button class="btn" onclick="editClient()">+ عميل جديد</button><button class="btn o" id="xl">Excel</button></div><div class="tw"><table><thead><tr><th>الاسم</th><th>الهوية</th><th>الجوال</th><th>الموظف</th><th>الحالة</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
+// ---------- الصفحة الرئيسية (العملاء) ----------
+async function home() {
+  const [{ data: cl, error }, { data: em }] = await Promise.all([db.from("crm_clients").select("*, employees:crm_employees(full_name)").order("created_at", { ascending: false }), db.from("crm_employees").select("id,full_name,is_active")]);
+  if (error) throw error; EMPS = em || []; window._all = cl;
+  $("#view").innerHTML = `<h2>العملاء</h2><div class="card"><div class="bar"><input id="q" placeholder="بحث بالاسم / الهوية / الجوال"><select id="fs"><option value="">كل الحالات</option>${STATUS.map(s => `<option>${s}</option>`).join("")}</select><button class="btn" onclick="editClient()">+ عميل جديد</button></div><div class="tw"><table><thead><tr><th>الاسم</th><th>الهوية</th><th>الجوال</th><th>الموظف</th><th>الحالة</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
   const draw = () => {
-    const q = $("#q").value.trim(), s = $("#fs").value, e = $("#fe")?.value;
-    window._cl = cl.filter(c => (!q || [c.full_name, c.national_id, c.phone].some(v => (v || "").includes(q))) && (!s || c.status === s) && (!e || c.assigned_employee_id === e));
-    $("#tb").innerHTML = window._cl.map(c => `<tr><td><a href="#/clients/${c.id}" style="color:var(--g);font-weight:600">${esc(c.full_name)}</a></td><td>${esc(c.national_id)}</td><td>${esc(c.phone)}</td><td>${esc(c.employees?.full_name)}</td><td><select onchange="setStatus('${c.id}',this.value,'${esc(c.full_name)}')">${STATUS.map(x => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select></td><td><button class="btn o" onclick='editClient("${c.id}")'>تعديل</button> ${ME.role === "admin" ? `<button class="btn d" onclick="delClient('${c.id}','${esc(c.full_name)}')">حذف</button>` : ""}</td></tr>`).join("") || `<tr><td colspan=6>لا يوجد عملاء</td></tr>`;
+    const q = $("#q").value.trim(), s = $("#fs").value;
+    $("#tb").innerHTML = cl.filter(c => (!q || [c.full_name, c.national_id, c.phone].some(v => (v || "").includes(q))) && (!s || c.status === s)).map(c => `<tr><td><a href="#/client/${c.id}" style="color:var(--g);font-weight:600">${esc(c.full_name)}</a></td><td>${esc(c.national_id)}</td><td>${esc(c.phone)}</td><td>${esc(c.employees?.full_name)}</td><td><select onchange="setStatus('${c.id}',this.value)">${STATUS.map(x => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select></td><td><button class="btn o" onclick="editClient('${c.id}')">تعديل</button> ${ME.role === "admin" ? `<button class="btn d" onclick="delClient('${c.id}')">حذف</button>` : ""}</td></tr>`).join("") || `<tr><td colspan=6>لا يوجد عملاء</td></tr>`;
   };
-  ["q", "fs", "fe"].forEach(i => $("#" + i) && ($("#" + i).oninput = draw)); draw(); window._all = cl;
-  $("#xl").onclick = () => exportXlsx(window._cl.map(c => ({ "الاسم": c.full_name, "الهوية": c.national_id, "الجوال": c.phone, "البريد": c.email, "الجنسية": c.nationality, "المصدر": c.source, "الحالة": c.status, "الموظف": c.employees?.full_name, "التاريخ": fmt(c.created_at) })), "crm_clients");
+  $("#q").oninput = draw; $("#fs").oninput = draw; draw();
 }
-function exportXlsx(rows, name) { const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "data"); XLSX.writeFile(wb, name + ".xlsx") }
-async function setStatus(id, st, nm) { const { error } = await sb.from("crm_clients").update({ status: st }).eq("id", id); if (error) return toast(error.message, 1); await log("تغيير حالة", `${nm} ← ${st}`); toast("تم تحديث الحالة") }
-async function delClient(id, nm) { if (!confirm("حذف العميل نهائياً؟")) return; const { error } = await sb.from("crm_clients").delete().eq("id", id); if (error) return toast(error.message, 1); await log("حذف عميل", nm); toast("تم الحذف"); clients() }
+const nameOf = id => (window._all.find(x => x.id === id) || {}).full_name || "";
+async function setStatus(id, st) { const { error } = await db.from("crm_clients").update({ status: st }).eq("id", id); if (error) return toast(error.message, 1); await log("تغيير حالة", `${nameOf(id)} ← ${st}`); toast("تم تحديث الحالة") }
+async function delClient(id) { if (!confirm("حذف العميل نهائياً؟")) return; const n = nameOf(id); const { error } = await db.from("crm_clients").delete().eq("id", id); if (error) return toast(error.message, 1); await log("حذف عميل", n); toast("تم الحذف"); home() }
 function editClient(id) {
   const c = (window._all || []).find(x => x.id === id) || {};
   const f = (k, l, t = "text") => `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(c[k])}">`;
-  modal(`<h3>${id ? "تعديل عميل" : "عميل جديد"}</h3>${f("full_name", "الاسم الكامل")}<div class="two"><div>${f("national_id", "رقم الهوية")}</div><div>${f("phone", "الجوال")}</div></div>${f("email", "البريد", "email")}<div class="two"><div>${f("nationality", "الجنسية")}</div><div>${f("source", "مصدر العميل")}</div></div><label>الحالة</label><select id="f_status">${STATUS.map(s => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}</select><label>الموظف</label><select id="f_emp" ${ME.role === "employee" ? "disabled" : ""}>${EMPS.filter(e => e.is_active).map(e => `<option value="${e.id}" ${(c.assigned_employee_id || ME.id) === e.id ? "selected" : ""}>${esc(e.full_name)}</option>`).join("")}</select><label>ملاحظات</label><textarea id="f_notes" rows="3">${esc(c.notes)}</textarea><br><br><button class="btn" id="sv">حفظ</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
+  modal(`<h3>${id ? "تعديل عميل" : "عميل جديد"}</h3>${f("full_name", "الاسم الكامل")}<div class="two"><div>${f("national_id", "رقم الهوية")}</div><div>${f("phone", "الجوال")}</div></div>${f("email", "البريد", "email")}<div class="two"><div>${f("nationality", "الجنسية")}</div><div>${f("source", "مصدر العميل")}</div></div><label>الحالة</label><select id="f_status">${STATUS.map(s => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}</select><label>الموظف المسؤول</label><select id="f_emp" ${ME.role === "employee" ? "disabled" : ""}>${EMPS.filter(e => e.is_active).map(e => `<option value="${e.id}" ${(c.assigned_employee_id || ME.id) === e.id ? "selected" : ""}>${esc(e.full_name)}</option>`).join("")}</select><label>ملاحظات</label><textarea id="f_notes" rows="3">${esc(c.notes)}</textarea><br><br><button class="btn" id="sv">حفظ</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
   $("#sv").onclick = async () => {
     const v = { assigned_employee_id: ME.role === "employee" ? ME.id : $("#f_emp").value, status: $("#f_status").value, notes: $("#f_notes").value };
     ["full_name", "national_id", "phone", "email", "nationality", "source"].forEach(k => v[k] = $("#f_" + k).value.trim() || null);
     if (!v.full_name) return toast("الاسم مطلوب", 1);
     $("#sv").disabled = true;
-    const { error } = id ? await sb.from("crm_clients").update(v).eq("id", id) : await sb.from("crm_clients").insert(v);
+    const { error } = id ? await db.from("crm_clients").update(v).eq("id", id) : await db.from("crm_clients").insert(v);
     if (error) { $("#sv").disabled = false; return toast(error.message, 1) }
-    await log(id ? "تعديل عميل" : "إضافة عميل", v.full_name); toast("تم الحفظ"); closeM(); clients();
+    await log(id ? "تعديل عميل" : "إضافة عميل", v.full_name); toast("تم الحفظ"); closeM(); home();
   };
 }
 
-// ---------- Client profile ----------
+// ---------- ملف العميل ----------
 async function profile(id) {
-  $("#view").innerHTML = load();
-  const [{ data: c }, { data: ds }] = await Promise.all([sb.from("crm_clients").select("*, employees:crm_employees(full_name)").eq("id", id).maybeSingle(), sb.from("crm_client_documents").select("*, employees:crm_employees(full_name)").eq("client_id", id)]);
+  const [{ data: c }, { data: ds }] = await Promise.all([db.from("crm_clients").select("*, employees:crm_employees(full_name)").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*, employees:crm_employees(full_name)").eq("client_id", id)]);
   if (!c) { $("#view").innerHTML = '<div class="card">العميل غير موجود أو غير مصرح</div>'; return }
   const row = (a, b) => `<div><small style="color:var(--m)">${a}</small><div>${esc(b) || "—"}</div></div>`;
-  $("#view").innerHTML = `<a href="#/clients" style="color:var(--g)">← العودة</a><div class="card"><h2 style="margin-top:0">${esc(c.full_name)} <span class="tag">${c.status}</span></h2><div class="grid">${row("الهوية", c.national_id)}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("المصدر", c.source)}${row("الموظف", c.employees?.full_name)}${row("تاريخ الإضافة", fmt(c.created_at))}</div><p>${esc(c.notes)}</p></div><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card"><h3 style="margin-top:0">${t}</h3><div id="pv${i}">${d ? "…" : '<small style="color:var(--m)">لا يوجد ملف</small>'}</div>${d ? `<small>رفعه: ${esc(d.employees?.full_name)} — ${fmt(d.uploaded_at)}</small><br>` : ""}<div class="bar" style="margin-top:8px"><label class="btn" style="margin:0;text-align:center">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}','${t}',this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
+  $("#view").innerHTML = `<a href="#/home" style="color:var(--g)">← العودة للعملاء</a><br><br><div class="card"><h2>${esc(c.full_name)} <span class="tag">${esc(c.status)}</span></h2><div class="grid">${row("الهوية", c.national_id)}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("المصدر", c.source)}${row("الموظف", c.employees?.full_name)}${row("تاريخ الإضافة", fmt(c.created_at))}</div><p>${esc(c.notes)}</p></div><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card"><h3>${t}</h3><div id="pv${i}">${d ? "…" : '<small style="color:var(--m)">لا يوجد ملف</small>'}</div>${d ? `<small>رفعه: ${esc(d.employees?.full_name)} — ${fmt(d.uploaded_at)}</small>` : ""}<div class="bar" style="margin:8px 0 0"><label class="btn" style="margin:0;text-align:center">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}',${i},this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('crm-client-docs','${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
   DOCS.forEach(async (t, i) => {
     const d = ds.find(x => x.doc_type === t); if (!d) return;
-    const { data } = await sb.storage.from("crm-client-docs").createSignedUrl(d.file_path, 600); if (!data) return;
+    const { data } = await db.storage.from("crm-client-docs").createSignedUrl(d.file_path, 600); if (!data) return;
     $("#pv" + i).innerHTML = /\.pdf$/i.test(d.file_name) ? `<iframe src="${data.signedUrl}"></iframe>` : `<img src="${data.signedUrl}">`;
   });
 }
-async function dl(path, name) { const { data } = await sb.storage.from("crm-client-docs").createSignedUrl(path, 60, { download: name }); if (data) location.href = data.signedUrl }
-async function upDoc(cid, type, file) {
+async function dl(bucket, path, name) { const { data } = await db.storage.from(bucket).createSignedUrl(path, 60, { download: name }); if (data) location.href = data.signedUrl; else toast("تعذر التنزيل", 1) }
+async function upDoc(cid, i, file) {
   if (!file) return; if (file.size > 10485760) return toast("الحد الأقصى 10MB", 1);
-  toast("جارٍ الرفع…");
-  const path = `${cid}/${Date.now()}-${DOCS.indexOf(type)}${file.name.slice(file.name.lastIndexOf("."))}`;
-  const up = await sb.storage.from("crm-client-docs").upload(path, file); if (up.error) return toast(up.error.message, 1);
-  const { data: old } = await sb.from("crm_client_documents").select("id,file_path").eq("client_id", cid).eq("doc_type", type);
-  if (old?.length) { await sb.storage.from("crm-client-docs").remove(old.map(o => o.file_path)); await sb.from("crm_client_documents").delete().in("id", old.map(o => o.id)) }
-  const { error } = await sb.from("crm_client_documents").insert({ client_id: cid, doc_type: type, file_path: path, file_name: file.name, uploaded_by: ME.id });
+  const type = DOCS[i]; toast("جارٍ الرفع…");
+  const path = `${cid}/${Date.now()}-${i}${file.name.slice(file.name.lastIndexOf("."))}`;
+  const up = await db.storage.from("crm-client-docs").upload(path, file); if (up.error) return toast(up.error.message, 1);
+  const { data: old } = await db.from("crm_client_documents").select("id,file_path").eq("client_id", cid).eq("doc_type", type);
+  if (old?.length) { await db.storage.from("crm-client-docs").remove(old.map(o => o.file_path)); await db.from("crm_client_documents").delete().in("id", old.map(o => o.id)) }
+  const { error } = await db.from("crm_client_documents").insert({ client_id: cid, doc_type: type, file_path: path, file_name: file.name, uploaded_by: ME.id });
   if (error) return toast(error.message, 1);
   await log(old?.length ? "استبدال مستند" : "رفع مستند", `${type} — ${file.name}`); toast("تم الرفع"); profile(cid);
 }
 
-// ---------- Logs / Employees / Backup / Notifications ----------
-async function logs() {
-  $("#view").innerHTML = load();
-  const { data } = await sb.from("crm_activity_logs").select("*, employees:crm_employees(full_name)").order("created_at", { ascending: false }).limit(300);
-  $("#view").innerHTML = `<div class="card"><div class="tw"><table><tr><th>المنفذ</th><th>العملية</th><th>التفاصيل</th><th>الوقت</th></tr>${data.map(l => `<tr><td>${esc(l.employees?.full_name)}</td><td>${esc(l.action_type)}</td><td>${esc(l.details)}</td><td>${fmt(l.created_at)}</td></tr>`).join("")}</table></div></div>`;
+// ---------- الإحصائيات ----------
+async function stats() {
+  const [{ data: cl }, { data: emps }] = await Promise.all([db.from("crm_clients").select("id,status,created_at,assigned_employee_id"), db.from("crm_employees").select("id,full_name")]);
+  const n = s => cl.filter(c => c.status === s).length;
+  const perf = emps.map(e => { const m = cl.filter(c => c.assigned_employee_id === e.id); return { n: e.full_name, t: m.length, p: m.length ? Math.round(m.filter(c => c.status === "مكتمل").length * 100 / m.length) : 0 } }).filter(x => ME.role !== "employee" || x.t);
+  $("#view").innerHTML = `<h2>الإحصائيات</h2><div class="grid" style="margin-bottom:16px">${[["إجمالي العملاء", cl.length], ["جدد", n("جديد")], ["قيد المعالجة", n("قيد المعالجة")], ["مكتملون", n("مكتمل")], ["مرفوضون", n("مرفوض")]].map(([a, b]) => `<div class="card stat" style="margin:0"><b>${b}</b><span>${a}</span></div>`).join("")}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div></div>
+  <div class="card"><h3>أداء الموظفين</h3><div class="tw"><table><tr><th>الموظف</th><th>العملاء</th><th>نسبة الإنجاز</th></tr>${perf.map(x => `<tr><td>${esc(x.n)}</td><td>${x.t}</td><td>${x.p}%</td></tr>`).join("")}</table></div></div>`;
+  const months = {}; cl.forEach(c => { const k = c.created_at.slice(0, 7); months[k] = (months[k] || 0) + 1 }); const ks = Object.keys(months).sort();
+  charts.push(new Chart($("#c1"), { type: "line", data: { labels: ks, datasets: [{ label: "نمو العملاء الشهري", data: ks.map(k => months[k]), borderColor: "#0F4C3A", tension: .3 }] } }));
+  charts.push(new Chart($("#c2"), { type: "doughnut", data: { labels: STATUS, datasets: [{ data: STATUS.map(n), backgroundColor: ["#0F4C3A", "#3E7C67", "#8FB3A5", "#C5D8CF", "#A32020"] }] } }));
 }
+
+// ---------- الموظفين ----------
 async function employees() {
-  $("#view").innerHTML = load();
-  const [{ data: em }, { data: cl }] = await Promise.all([sb.from("crm_employees").select("*").order("created_at"), sb.from("crm_clients").select("assigned_employee_id")]);
-  const A = ME.role === "admin";
-  $("#view").innerHTML = `<div class="card">${A ? `<button class="btn" onclick="addEmp()">+ موظف جديد</button><br><br>` : ""}<div class="tw"><table><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>العملاء</th><th>الحالة</th>${A ? "<th></th>" : ""}</tr>${em.map(e => `<tr><td>${esc(e.full_name)}</td><td>${esc(e.email)}</td><td>${A ? `<select onchange="upEmp('${e.id}',{role:this.value})">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === e.role ? "selected" : ""}>${v}</option>`).join("")}</select>` : ROLES[e.role]}</td><td>${cl.filter(c => c.assigned_employee_id === e.id).length}</td><td>${e.is_active ? "نشط" : '<span style="color:var(--r)">معطل</span>'}</td>${A ? `<td><button class="btn o" onclick="upEmp('${e.id}',{is_active:${!e.is_active}},true)">${e.is_active ? "تعطيل" : "تفعيل"}</button></td>` : ""}</tr>`).join("")}</table></div></div>`;
-}
-async function upEmp(id, v, re) {
-  const { error } = await sb.from("crm_employees").update(v).eq("id", id); if (error) return toast(error.message, 1);
-  if (v.is_active === true) await sb.from("crm_login_attempts").update({ failed_count: 0, ban_stage: 0, locked_until: null }).eq("identifier", (await sb.from("crm_employees").select("email").eq("id", id).single()).data.email);
-  await log("تعديل موظف", JSON.stringify(v)); toast("تم التحديث"); if (re) employees();
+  const [{ data: em, error }, { data: cl }] = await Promise.all([db.from("crm_employees").select("*").order("created_at"), db.from("crm_clients").select("assigned_employee_id")]);
+  if (error) throw error; const A = ME.role === "admin";
+  $("#view").innerHTML = `<div class="bar" style="align-items:center"><h2 style="margin:0;flex:1">الموظفون</h2>${A ? `<button class="btn" onclick="addEmp()">+ إضافة موظف جديد</button>` : ""}</div><div class="cards">${em.map(e => `<div class="card emp"><div class="n">${esc(e.full_name)}</div><div><span class="tag">${ROLES[e.role]}</span> <small>${e.is_active ? "نشط" : '<span style="color:var(--r)">معطل</span>'}</small></div><small dir="ltr" style="text-align:right">${esc(e.email)}</small><small>${esc(e.phone) || ""}</small><small>عدد العملاء: ${cl.filter(c => c.assigned_employee_id === e.id).length}</small>${A && e.id !== ME.id ? `<div class="act"><button class="btn d" onclick="delEmp('${e.id}')">حذف الموظف</button></div>` : ""}</div>`).join("") || '<div class="card">لا يوجد موظفون</div>'}</div>`;
+  window._em = em;
 }
 function addEmp() {
-  modal(`<h3>موظف جديد</h3><label>الاسم</label><input id="e1"><label>البريد</label><input id="e2" type="email" dir="ltr"><label>الجوال</label><input id="e3"><label>كلمة المرور (8+ أحرف)</label><input id="e4" type="password" dir="ltr"><label>الدور</label><select id="e5">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === "employee" ? "selected" : ""}>${v}</option>`).join("")}</select><br><br><button class="btn" id="sv">إنشاء</button>`);
+  modal(`<h3>موظف جديد</h3><label>الاسم</label><input id="e1"><label>البريد الإلكتروني</label><input id="e2" type="email" dir="ltr"><label>الجوال</label><input id="e3"><label>كلمة المرور (8 أحرف فأكثر)</label><input id="e4" type="password" dir="ltr"><label>الدور</label><select id="e5">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === "employee" ? "selected" : ""}>${v}</option>`).join("")}</select><br><br><button class="btn" id="sv">إنشاء</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
   $("#sv").onclick = async () => {
     $("#sv").disabled = true;
     const r = await call({ action: "create_employee", full_name: $("#e1").value, email: $("#e2").value, phone: $("#e3").value, password: $("#e4").value, role: $("#e5").value }, true);
-    if (!r.ok) { $("#sv").disabled = false; return toast(r.error || "فشل", 1) }
-    await log("إضافة موظف", $("#e1").value); toast("تم الإنشاء"); closeM(); employees();
+    if (!r.ok) { $("#sv").disabled = false; return toast(r.error || "فشل الإنشاء", 1) }
+    await log("إضافة موظف", $("#e1").value); toast("تم إنشاء الموظف"); closeM(); employees();
   };
 }
-function backup() {
-  $("#view").innerHTML = `<div class="card"><h3>نسخة احتياطية كاملة</h3><button class="btn" id="bk">تحميل JSON</button> <button class="btn o" id="bx">تحميل Excel</button></div>`;
-  const get = async () => { const o = {}; for (const t of ["crm_employees", "crm_clients", "crm_client_documents", "crm_activity_logs", "crm_notifications"]) o[t] = (await sb.from(t).select("*")).data || []; return o };
-  $("#bk").onclick = async () => { const o = await get(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type: "application/json" })); a.download = "backup-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); await log("نسخ احتياطي", "JSON"); toast("تم") };
-  $("#bx").onclick = async () => { const o = await get(); const wb = XLSX.utils.book_new(); for (const k in o) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(o[k]), k); XLSX.writeFile(wb, "backup.xlsx"); await log("نسخ احتياطي", "Excel"); toast("تم") };
+async function delEmp(id) {
+  const e = window._em.find(x => x.id === id);
+  if (!confirm(`هل أنت متأكد من حذف الموظف «${e.full_name}»؟ لا يمكن التراجع.`)) return;
+  const r = await call({ action: "delete_employee", id }, true);
+  if (!r.ok) return toast(r.error || "فشل الحذف", 1);
+  await log("حذف موظف", e.full_name); toast("تم حذف الموظف"); employees();
 }
-let NOTES = [];
-async function loadNotes() { const { data } = await sb.from("crm_notifications").select("*").order("created_at", { ascending: false }).limit(30); NOTES = data || []; $("#nc").textContent = NOTES.filter(n => !n.is_read).length }
-function showNotes() {
-  modal(`<h3>الإشعارات</h3>${NOTES.map(n => `<div style="padding:8px 0;border-bottom:1px solid #eee;${n.is_read ? "opacity:.55" : ""}"><b>${esc(n.title)}</b><br>${esc(n.message)}<br><small>${fmt(n.created_at)}</small> ${n.is_read ? "" : `<button class="btn o" onclick="readN('${n.id}')">مقروء</button>`}</div>`).join("") || "لا توجد إشعارات"}`);
+
+// ---------- الصور ----------
+async function photos() {
+  const { data, error } = await db.from("crm_photos").select("*").order("created_at", { ascending: false });
+  if (error) throw error; window._ph = data;
+  $("#view").innerHTML = `<div class="bar" style="align-items:center"><h2 style="margin:0;flex:1">الصور</h2><button class="btn" onclick="photoForm()">+ إضافة صورة</button></div><div class="cards">${data.map(p => `<figure class="card frame"><div class="img" id="im${p.id}"><small>…</small></div><div class="ttl">${esc(p.title)}</div><div class="row"><button class="btn o" onclick="photoForm('${p.id}')">تعديل</button><button class="btn d" onclick="delPhoto('${p.id}')">حذف</button></div><button class="btn w" onclick="savePhoto('${p.id}')">حفظ الصورة</button></figure>`).join("") || '<div class="card">لا توجد صور بعد</div>'}</div>`;
+  data.forEach(async p => { const { data: s } = await db.storage.from("crm-photos").createSignedUrl(p.file_path, 600); const el = $("#im" + p.id); if (el && s) el.innerHTML = `<img src="${s.signedUrl}" alt="${esc(p.title)}">` });
 }
-async function readN(id) { await sb.from("crm_notifications").update({ is_read: true }).eq("id", id); await loadNotes(); showNotes() }
+function photoForm(id) {
+  const p = id ? window._ph.find(x => x.id === id) : {};
+  modal(`<h3>${id ? "تعديل الصورة" : "إضافة صورة"}</h3><label>عنوان الصورة</label><input id="p1" value="${esc(p.title)}"><label>${id ? "استبدال الصورة (اختياري)" : "ملف الصورة"}</label><input id="p2" type="file" accept="image/*"><br><br><button class="btn" id="sv">حفظ</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
+  $("#sv").onclick = async () => {
+    const t = $("#p1").value.trim(), f = $("#p2").files[0];
+    if (!t) return toast("العنوان مطلوب", 1); if (!id && !f) return toast("اختر صورة", 1);
+    if (f && f.size > 10485760) return toast("الحد الأقصى 10MB", 1);
+    $("#sv").disabled = true;
+    try {
+      const v = { title: t };
+      if (f) { const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${f.name.slice(f.name.lastIndexOf("."))}`; const u = await db.storage.from("crm-photos").upload(path, f); if (u.error) throw u.error; v.file_path = path; v.file_name = f.name }
+      const r = id ? await db.from("crm_photos").update(v).eq("id", id) : await db.from("crm_photos").insert({ ...v, uploaded_by: ME.id });
+      if (r.error) throw r.error;
+      if (id && f) await db.storage.from("crm-photos").remove([p.file_path]);
+      await log(id ? "تعديل صورة" : "إضافة صورة", t); toast("تم الحفظ"); closeM(); photos();
+    } catch (e) { $("#sv").disabled = false; toast(e.message, 1) }
+  };
+}
+async function delPhoto(id) {
+  const p = window._ph.find(x => x.id === id); if (!confirm(`حذف الصورة «${p.title}»؟`)) return;
+  const { error } = await db.from("crm_photos").delete().eq("id", id); if (error) return toast(error.message, 1);
+  await db.storage.from("crm-photos").remove([p.file_path]); await log("حذف صورة", p.title); toast("تم الحذف"); photos();
+}
+function savePhoto(id) { const p = window._ph.find(x => x.id === id); dl("crm-photos", p.file_path, p.file_name || p.title) }
+
 boot();
 </script></body></html>
