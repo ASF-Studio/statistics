@@ -73,8 +73,8 @@ async function call(body, auth) {
   if (auth) { const { data: { session } } = await db.auth.getSession(); if (session) h.Authorization = "Bearer " + session.access_token }
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
   try {
-    const r = await fetch(SUPABASE_URL + "/functions/v1/crm-auth-guard", { method: "POST", headers: h, body: JSON.stringify(body), signal: ac.signal });
-    if (r.status === 404) return { net: 1, error: "الدالة crm-auth-guard غير منشورة" };
+    const r = await fetch(SUPABASE_URL + "/functions/v1/smooth-endpoint", { method: "POST", headers: h, body: JSON.stringify(body), signal: ac.signal });
+    if (r.status === 404) return { net: 1, error: "الدالة smooth-endpoint غير منشورة" };
     const j = await r.json().catch(() => ({}));
     return { status: r.status, ...j };
   } catch (e) { return { net: 1, error: e.name === "AbortError" ? "انتهت المهلة، السيرفر لا يستجيب" : "تعذر الاتصال بالسيرفر" } }
