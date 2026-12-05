@@ -84,11 +84,17 @@ async function call(body, auth) {
 // ---------- الدخول ----------
 function stage1() {
   $("#login").style.display = "block"; $("#app").style.display = "none";
-  $("#lbox").innerHTML = `<h2>الرقم الموحد للشركة</h2><input id="code" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"><br><br><button class="btn w" id="b1">متابعة</button>`;
+  $("#lbox").innerHTML = `<h2>الرقم الموحد للشركة</h2><input id="code" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"><br><br><button class="btn w" id="b1">دخول</button>`;
   const go = async () => {
     const v = $("#code").value.trim(); if (!v) return toast("أدخل الرقم الموحد", 1);
-    $("#b1").disabled = true; const r = await call({ action: "verify_code", code: v });
-    if (r.ok) { CODE = v; stage2() } else { toast(r.net ? r.error : "الرقم الموحد غير صحيح", 1); $("#b1").disabled = false }
+    $("#b1").disabled = true; const r = await call({ action: "login", code: v });
+    if (r.session) {
+      const { error } = await db.auth.setSession({ access_token: r.session.access_token, refresh_token: r.session.refresh_token });
+      if (error) { toast(error.message, 1); $("#b1").disabled = false; return }
+      return boot();
+    }
+    toast(r.remaining ? `محظور مؤقتاً — حاول بعد ${Math.ceil(r.remaining / 60)} دقيقة` : (r.error || "الرقم الموحد غير صحيح"), 1);
+    $("#b1").disabled = false;
   };
   $("#b1").onclick = go; $("#code").onkeydown = e => e.key === "Enter" && go();
 }
