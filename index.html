@@ -30,9 +30,6 @@ main{max-width:1200px;margin:0 auto;padding:18px}
 .cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .emp{border-right:5px solid var(--g);min-height:150px;display:flex;flex-direction:column;gap:6px;margin:0;cursor:pointer}
 .emp:hover{background:#FBFCFB}.emp .n{font-size:21px;font-weight:700}.emp small{color:var(--m)}.emp .act{margin-top:auto;padding-top:8px}
-.big{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
-.frame{margin:0;padding:14px}.frame .img{border:1px solid var(--b);background:#FAFAFA;height:400px;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}
-.frame img{max-width:100%;max-height:100%;object-fit:contain}.frame .ttl{font-weight:600;margin:12px 0}.frame .row{display:flex;gap:8px;margin-bottom:8px}.frame .row .btn{flex:1}
 .docs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.docs iframe,.docs img{width:100%;height:220px;border:1px solid var(--b);border-radius:6px;object-fit:contain}
 .brow{display:flex;align-items:center;gap:10px;margin:10px 0}.brow>span:first-child{width:130px;font-size:14px}.brow .tr{flex:1;background:#EEF1F0;border-radius:4px;height:16px;overflow:hidden}.brow .fl{height:100%}.brow b{width:36px;text-align:left}
 #modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}#modal>div{background:#fff;border-radius:8px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
@@ -40,8 +37,11 @@ main{max-width:1200px;margin:0 auto;padding:18px}
 #lock{position:fixed;inset:0;background:#fff;z-index:200;display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
 #lock h1{color:var(--r);margin:0 0 8px}#lock p{color:var(--m);margin:6px 0}#lk{font-size:72px;font-weight:700;color:var(--g);direction:ltr;margin-top:10px}
 .spin{text-align:center;padding:30px;color:var(--m)}
+#ld{position:fixed;inset:0;background:#ffffffd9;z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--g);font-weight:700}
+#ld i{width:46px;height:46px;border:5px solid var(--gl);border-top-color:var(--g);border-radius:50%;animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.why{background:#FDF2F2;border:1px solid #F0C9C9;color:var(--r);border-radius:6px;padding:10px 12px;margin-top:10px}
 </style></head><body>
-<div id="toast"></div><div id="modal"><div id="mb"></div></div>
+<div id="ld"><i></i><span>جارٍ التنفيذ… الرجاء الانتظار</span></div><div id="toast"></div><div id="modal"><div id="mb"></div></div>
 <div id="lock"><div><h1>تم حظرك مؤقتاً</h1><p>تجاوزت عدد المحاولات المسموحة للرقم الموحد</p><p>الوقت المتبقي للمحاولة من جديد</p><div id="lk">00:00</div></div></div>
 <div id="login"><div class="card" id="lbox"></div></div>
 <div id="app">
@@ -77,6 +77,11 @@ async function call(body) {
   finally { clearTimeout(tm) }
 }
 
+let _busy = 0;
+async function run(fn) {
+  if (_busy) return; _busy = 1; $("#ld").style.display = "flex";
+  try { return await fn() } catch (e) { toast(e.message || "حدث خطأ", 1) } finally { _busy = 0; $("#ld").style.display = "none" }
+}
 // ---------- الحظر ----------
 function showLock(until) {
   $("#lock").style.display = "flex";
@@ -123,7 +128,7 @@ async function boot() {
   const { data, error } = await db.from("crm_employees").select("id,is_active").eq("auth_user_id", session.user.id).maybeSingle();
   if (error || !data || !data.is_active) { await db.auth.signOut(); toast("تعذر فتح الجلسة، أعد الدخول", 1); return stage1() }
   ME = data; $("#login").style.display = "none"; $("#app").style.display = "block";
-  $("#nav").innerHTML = [["home", "الصفحة الرئيسية"], ["stats", "الإحصائيات"], ["employees", "الموظفين"], ["photos", "الصور"]].map(([k, v]) => `<button data-k="${k}" onclick="location.hash='#/${k}'">${v}</button>`).join("");
+  $("#nav").innerHTML = [["home", "الصفحة الرئيسية"], ["stats", "الإحصائيات"], ["employees", "الموظفين"]].map(([k, v]) => `<button data-k="${k}" onclick="location.hash='#/${k}'">${v}</button>`).join("");
   route();
 }
 window.onhashchange = () => ME && route();
@@ -131,56 +136,87 @@ function route() {
   const p = location.hash.replace("#/", "").split("/"), k = p[0] || "home";
   const tab = { client: "home", employee: "employees" }[k] || k;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === tab));
-  const f = { home, stats, employees, employee: empPage, photos: p[1] ? clientPhotos : photoClients, client: profile }[k] || home;
+  const f = { home, stats, employees, employee: empPage, client: profile }[k] || home;
   $("#view").innerHTML = load(); window.scrollTo(0, 0);
   f(p[1]).catch(e => { $("#view").innerHTML = `<div class="card">حدث خطأ: ${esc(e.message)}</div>` });
 }
 async function getStaff() { const { data, error } = await db.from("crm_staff").select("*").order("created_at"); if (error) throw error; STAFF = data || []; return STAFF }
 async function getClients() { const { data, error } = await db.from("crm_clients").select("*").order("created_at", { ascending: false }); if (error) throw error; window._all = data || []; return window._all }
+const findC = id => (window._all || []).find(x => x.id === id) || {};
 
 // ---------- العملاء ----------
 function clientTable(list) {
-  return `<div class="tw"><table><thead><tr><th>العميل</th><th>الجوال</th><th>الموظف</th><th>الحالة</th><th></th></tr></thead><tbody>${list.map(c => `<tr><td><a href="#/client/${c.id}" style="color:var(--g);text-decoration:none"><b>${esc(c.full_name)}</b></a><br><small style="color:var(--m)">${c.national_id ? esc(c.national_id) : "لا توجد هوية"}</small></td><td>${esc(c.phone) || "—"}</td><td>${esc(sname(c.staff_id))}</td><td><select onchange="setStatus('${c.id}',this.value)">${STATUS.map(x => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select></td><td><a class="btn o" href="#/client/${c.id}">عرض</a> <button class="btn o" onclick="editClient('${c.id}')">تعديل</button> <button class="btn d" onclick="delClient('${c.id}')">حذف</button></td></tr>`).join("") || `<tr><td colspan=5>لا يوجد عملاء</td></tr>`}</tbody></table></div>`;
+  return `<div class="tw"><table><thead><tr><th>العميل</th><th>الجوال</th><th>الموظف</th><th>الحالة</th><th></th></tr></thead><tbody>${list.map(c => `<tr><td><a href="#/client/${c.id}" style="color:var(--g);text-decoration:none"><b>${esc(c.full_name)}</b></a><br><small style="color:var(--m)">${c.national_id ? esc(c.national_id) : "لا توجد هوية"}</small></td><td>${esc(c.phone) || "—"}</td><td>${esc(sname(c.staff_id))}</td><td><select data-prev="${esc(c.status)}" onchange="statusChange('${c.id}',this)">${STATUS.map(x => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select>${c.status === "مرفوض" && c.reject_reason ? `<br><small style="color:var(--r);white-space:normal">السبب: ${esc(c.reject_reason)}</small>` : ""}</td><td><a class="btn o" href="#/client/${c.id}">عرض</a> <button class="btn o" onclick="editClient('${c.id}')">تعديل</button> <button class="btn d" onclick="delClient('${c.id}')">حذف</button></td></tr>`).join("") || `<tr><td colspan=5>لا يوجد عملاء</td></tr>`}</tbody></table></div>`;
 }
 async function home() {
   const [cl] = await Promise.all([getClients(), getStaff()]);
-  $("#view").innerHTML = `<div class="bar"><h2 style="margin:0">العملاء</h2><span class="sp"></span><button class="btn" onclick="editClient()">+ عميل جديد</button></div><div class="card"><div class="bar"><input id="q" placeholder="بحث بالاسم / الهوية / الجوال" autocomplete="off"><select id="fs"><option value="">كل الحالات</option>${STATUS.map(s => `<option>${s}</option>`).join("")}</select><select id="fe"><option value="">كل الموظفين</option>${STAFF.map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join("")}</select></div><div id="ct"></div></div>`;
+  $("#view").innerHTML = `<h2>العملاء</h2>${STAFF.length ? "" : '<div class="card">لإضافة عميل لازم يكون عندك موظف أولاً. افتح «الموظفين» وأضف موظفاً، ثم ادخل صفحته وأضف عملاءه.</div>'}<div class="card"><div class="bar"><input id="q" placeholder="بحث بالاسم / الهوية / الجوال" autocomplete="off"><select id="fs"><option value="">كل الحالات</option>${STATUS.map(s => `<option>${s}</option>`).join("")}</select><select id="fe"><option value="">كل الموظفين</option>${STAFF.map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join("")}</select></div><div id="ct"></div></div>`;
   const draw = () => { const q = $("#q").value.trim(), s = $("#fs").value, e = $("#fe").value; $("#ct").innerHTML = clientTable(cl.filter(c => (!q || [c.full_name, c.national_id, c.phone].some(v => (v || "").includes(q))) && (!s || c.status === s) && (!e || c.staff_id === e))) };
   ["q", "fs", "fe"].forEach(i => $("#" + i).oninput = draw); draw();
 }
-async function setStatus(id, st) { const { error } = await db.from("crm_clients").update({ status: st }).eq("id", id); if (error) return toast(error.message, 1); toast("تم تحديث الحالة") }
-async function delClient(id) {
-  const c = (window._all || []).find(x => x.id === id) || {};
-  if (!confirm(`حذف العميل «${c.full_name || ""}» وكل صوره ومستنداته نهائياً؟`)) return;
-  const [{ data: ph }, { data: dc }] = await Promise.all([db.from("crm_photos").select("file_path").eq("client_id", id), db.from("crm_client_documents").select("file_path").eq("client_id", id)]);
-  if (ph?.length) await db.storage.from("crm-photos").remove(ph.map(x => x.file_path));
-  if (dc?.length) await db.storage.from("crm-client-docs").remove(dc.map(x => x.file_path));
-  const { error } = await db.from("crm_clients").delete().eq("id", id); if (error) return toast(error.message, 1);
-  await log("حذف عميل", c.full_name); toast("تم الحذف"); if (location.hash.startsWith("#/client")) location.hash = "#/home"; else route();
+function statusChange(id, el) {
+  const st = el.value, prev = el.dataset.prev;
+  if (st === "مرفوض") { el.value = prev; return rejectDialog(id) }
+  run(async () => {
+    const { error } = await db.from("crm_clients").update({ status: st, reject_reason: null }).eq("id", id);
+    if (error) { el.value = prev; return toast(error.message, 1) }
+    toast("تم تحديث الحالة"); route();
+  });
 }
-function editClient(id, def) {
-  const c = (window._all || []).find(x => x.id === id) || {};
+function rejectDialog(id) {
+  const c = findC(id);
+  modal(`<h3>سبب الرفض</h3><p>العميل: <b>${esc(c.full_name)}</b></p><label>اكتب سبب الرفض (مطلوب)</label><textarea id="rr" rows="4">${esc(c.reject_reason)}</textarea><br><br><button class="btn d" id="sv">تأكيد الرفض</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
+  $("#sv").onclick = () => {
+    const r = $("#rr").value.trim(); if (!r) return toast("اكتب سبب الرفض", 1);
+    run(async () => {
+      const { error } = await db.from("crm_clients").update({ status: "مرفوض", reject_reason: r }).eq("id", id); if (error) return toast(error.message, 1);
+      await log("رفض عميل", `${c.full_name}: ${r}`); route(); askDelete(id, c.full_name);
+    });
+  };
+}
+function askDelete(id, name) {
+  modal(`<h3>تم رفض العميل</h3><p>هل تريد حذف العميل «${esc(name)}» نهائياً؟</p><button class="btn d" onclick="closeM();delClient('${id}',true)">نعم، احذفه</button> <button class="btn o" onclick="closeM()">لا، أبقه</button>`);
+}
+function delClient(id, skip) {
+  const c = findC(id);
+  if (!skip && !confirm(`حذف العميل «${c.full_name || ""}» ومستنداته نهائياً؟`)) return;
+  run(async () => {
+    const { data: dc } = await db.from("crm_client_documents").select("file_path").eq("client_id", id);
+    if (dc?.length) await db.storage.from("crm-client-docs").remove(dc.map(x => x.file_path));
+    const { error } = await db.from("crm_clients").delete().eq("id", id); if (error) return toast(error.message, 1);
+    await log("حذف عميل", c.full_name); toast("تم الحذف"); if (location.hash.startsWith("#/client")) location.hash = "#/home"; else route();
+  });
+}
+function editClient(id, staffId) {
+  const c = findC(id);
   const f = (k, l, t = "text") => `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(c[k])}" autocomplete="off">`;
-  modal(`<h3>${id ? "تعديل عميل" : "عميل جديد"}</h3>${f("full_name", "الاسم الكامل *")}<div class="two"><div>${f("national_id", "رقم الهوية (اختياري)")}</div><div>${f("phone", "الجوال")}</div></div><div class="two"><div>${f("nationality", "الجنسية")}</div><div>${f("source", "مصدر العميل")}</div></div>${f("email", "البريد الإلكتروني", "email")}<label>الحالة</label><select id="f_status">${STATUS.map(s => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}</select><label>الموظف المسؤول</label><select id="f_staff"><option value="">— بدون موظف —</option>${STAFF.map(s => `<option value="${s.id}" ${s.id === (c.staff_id || def) ? "selected" : ""}>${esc(s.full_name)}</option>`).join("")}</select><label>ملاحظات</label><textarea id="f_notes" rows="3">${esc(c.notes)}</textarea><br><br><button class="btn" id="sv">حفظ</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
-  $("#sv").onclick = async () => {
-    const v = { status: $("#f_status").value, notes: $("#f_notes").value, staff_id: $("#f_staff").value || null };
+  modal(`<h3>${id ? "تعديل عميل" : "عميل جديد"}</h3>${f("full_name", "الاسم الكامل *")}<div class="two"><div>${f("national_id", "رقم الهوية (اختياري)")}</div><div>${f("phone", "الجوال")}</div></div><div class="two"><div>${f("nationality", "الجنسية")}</div><div>${f("source", "مصدر العميل")}</div></div>${f("email", "البريد الإلكتروني", "email")}<label>الحالة</label><select id="f_status" onchange="$('#rw').style.display=this.value==='مرفوض'?'block':'none'">${STATUS.map(s => `<option ${s === (c.status || "جديد") ? "selected" : ""}>${s}</option>`).join("")}</select><div id="rw" style="display:${c.status === "مرفوض" ? "block" : "none"}"><label>سبب الرفض *</label><textarea id="f_why" rows="2">${esc(c.reject_reason)}</textarea></div><label>ملاحظات</label><textarea id="f_notes" rows="3">${esc(c.notes)}</textarea><br><br><button class="btn" id="sv">حفظ</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
+  $("#sv").onclick = () => {
+    const v = { status: $("#f_status").value, notes: $("#f_notes").value };
     ["full_name", "national_id", "phone", "email", "nationality", "source"].forEach(k => v[k] = $("#f_" + k).value.trim() || null);
     if (!v.full_name) return toast("اسم العميل مطلوب", 1);
-    $("#sv").disabled = true;
-    const { error } = id ? await db.from("crm_clients").update(v).eq("id", id) : await db.from("crm_clients").insert({ ...v, assigned_employee_id: ME.id });
-    if (error) { $("#sv").disabled = false; return toast(error.message, 1) }
-    await log(id ? "تعديل عميل" : "إضافة عميل", v.full_name); toast("تم الحفظ"); closeM(); route();
+    const why = $("#f_why").value.trim();
+    if (v.status === "مرفوض" && !why) return toast("اكتب سبب الرفض", 1);
+    v.reject_reason = v.status === "مرفوض" ? why : null;
+    run(async () => {
+      let cid = id, r;
+      if (id) r = await db.from("crm_clients").update(v).eq("id", id);
+      else { r = await db.from("crm_clients").insert({ ...v, staff_id: staffId, assigned_employee_id: ME.id }).select("id").single(); cid = r.data?.id }
+      if (r.error) return toast(r.error.message, 1);
+      await log(id ? "تعديل عميل" : "إضافة عميل", v.full_name); toast("تم الحفظ"); closeM(); route();
+      if (v.status === "مرفوض" && c.status !== "مرفوض") askDelete(cid, v.full_name);
+    });
   };
 }
 
 // ---------- صفحة العميل ----------
 async function profile(id) {
   await getStaff();
-  const [{ data: c }, { data: ds }, { count }] = await Promise.all([db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id), db.from("crm_photos").select("id", { count: "exact", head: true }).eq("client_id", id)]);
+  const [{ data: c }, { data: ds }] = await Promise.all([db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id)]);
   if (!c) { $("#view").innerHTML = '<div class="card">العميل غير موجود</div>'; return }
   window._all = [c];
   const row = (a, b) => `<div><small style="color:var(--m)">${a}</small><div>${esc(b) || "—"}</div></div>`;
-  $("#view").innerHTML = `<a href="#/home" style="color:var(--g)">← العودة للعملاء</a><br><br><div class="card"><div class="bar"><h2 style="margin:0">${esc(c.full_name)} <span class="tag">${esc(c.status)}</span></h2><span class="sp"></span><a class="btn" href="#/photos/${c.id}">صور العميل (${count || 0})</a><button class="btn o" onclick="editClient('${c.id}')">تعديل</button><button class="btn d" onclick="delClient('${c.id}')">حذف</button></div><div class="grid">${row("رقم الهوية", c.national_id || "لا توجد هوية")}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("المصدر", c.source)}${row("الموظف", sname(c.staff_id))}${row("تاريخ الإضافة", fmt(c.created_at))}</div><p>${esc(c.notes)}</p></div><h3>مستندات العميل</h3><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card"><h3>${t}</h3><div id="pv${i}">${d ? "…" : '<small style="color:var(--m)">لا يوجد ملف</small>'}</div>${d ? `<small>${fmt(d.uploaded_at)}</small>` : ""}<div class="bar" style="margin:8px 0 0"><label class="btn" style="margin:0">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}',${i},this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('crm-client-docs','${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
+  $("#view").innerHTML = `<a href="#/${c.staff_id ? "employee/" + c.staff_id : "home"}" style="color:var(--g)">← رجوع</a><br><br><div class="card"><div class="bar"><h2 style="margin:0">${esc(c.full_name)} <span class="tag">${esc(c.status)}</span></h2><span class="sp"></span><button class="btn" onclick="report('${c.id}')">إصدار تقرير العميل</button><button class="btn o" onclick="editClient('${c.id}')">تعديل</button><button class="btn d" onclick="delClient('${c.id}')">حذف</button></div><div class="grid">${row("رقم الهوية", c.national_id || "لا توجد هوية")}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("المصدر", c.source)}${row("الموظف", sname(c.staff_id))}${row("تاريخ الإضافة", fmt(c.created_at))}</div>${c.status === "مرفوض" ? `<div class="why"><b>سبب الرفض:</b> ${esc(c.reject_reason) || "—"}</div>` : ""}${c.notes ? `<p><b>ملاحظات:</b> ${esc(c.notes)}</p>` : ""}</div><h3>مستندات العميل</h3><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card"><h3>${t}</h3><div id="pv${i}">${d ? "…" : '<small style="color:var(--m)">لا يوجد ملف</small>'}</div>${d ? `<small>${fmt(d.uploaded_at)}</small>` : ""}<div class="bar" style="margin:8px 0 0"><label class="btn" style="margin:0">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}',${i},this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('crm-client-docs','${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
   DOCS.forEach(async (t, i) => {
     const d = ds.find(x => x.doc_type === t); if (!d) return;
     const { data } = await db.storage.from("crm-client-docs").createSignedUrl(d.file_path, 600); if (!data) return;
@@ -188,42 +224,83 @@ async function profile(id) {
   });
 }
 async function dl(bucket, path, name) { const { data } = await db.storage.from(bucket).createSignedUrl(path, 60, { download: name }); if (data) location.href = data.signedUrl; else toast("تعذر التنزيل", 1) }
-async function upDoc(cid, i, file) {
+function upDoc(cid, i, file) {
   if (!file) return; if (file.size > 10485760) return toast("الحد الأقصى 10MB", 1);
-  const type = DOCS[i]; toast("جارٍ الرفع…");
-  const path = `${cid}/${Date.now()}-${i}${file.name.slice(file.name.lastIndexOf("."))}`;
-  const up = await db.storage.from("crm-client-docs").upload(path, file); if (up.error) return toast(up.error.message, 1);
-  const { data: old } = await db.from("crm_client_documents").select("id,file_path").eq("client_id", cid).eq("doc_type", type);
-  if (old?.length) { await db.storage.from("crm-client-docs").remove(old.map(o => o.file_path)); await db.from("crm_client_documents").delete().in("id", old.map(o => o.id)) }
-  const { error } = await db.from("crm_client_documents").insert({ client_id: cid, doc_type: type, file_path: path, file_name: file.name, uploaded_by: ME.id });
-  if (error) return toast(error.message, 1); toast("تم الرفع"); profile(cid);
+  run(async () => {
+    const type = DOCS[i], path = `${cid}/${Date.now()}-${i}${file.name.slice(file.name.lastIndexOf("."))}`;
+    const up = await db.storage.from("crm-client-docs").upload(path, file); if (up.error) return toast(up.error.message, 1);
+    const { data: old } = await db.from("crm_client_documents").select("id,file_path").eq("client_id", cid).eq("doc_type", type);
+    if (old?.length) { await db.storage.from("crm-client-docs").remove(old.map(o => o.file_path)); await db.from("crm_client_documents").delete().in("id", old.map(o => o.id)) }
+    const { error } = await db.from("crm_client_documents").insert({ client_id: cid, doc_type: type, file_path: path, file_name: file.name, uploaded_by: ME.id });
+    if (error) return toast(error.message, 1); toast("تم الرفع"); profile(cid);
+  });
+}
+
+// ---------- تقرير العميل (طباعة / PDF) ----------
+async function report(id) {
+  const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة ثم اضغط الزر مرة ثانية", 1);
+  w.document.write('<p style="font-family:sans-serif;padding:24px">جارٍ إعداد التقرير…</p>');
+  const r = await run(async () => {
+    try {
+      const [{ data: c }, { data: ds }] = await Promise.all([db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id)]);
+      const items = [];
+      for (const t of DOCS) {
+        const d = (ds || []).find(x => x.doc_type === t); let u = null;
+        if (d) { const { data } = await db.storage.from("crm-client-docs").createSignedUrl(d.file_path, 3600); u = data?.signedUrl }
+        items.push({ t, d, u });
+      }
+      const row = (a, b) => `<tr><th>${a}</th><td>${esc(b) || "—"}</td></tr>`;
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير العميل - ${esc(c.full_name)}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>
+body{font-family:Cairo,sans-serif;color:#1F2937;margin:0;padding:28px;max-width:860px;margin:auto}
+.hd{border-bottom:3px solid #0F4C3A;padding-bottom:10px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end}
+h1{margin:0;color:#0F4C3A;font-size:22px}h2{color:#0F4C3A;font-size:16px;border-right:4px solid #0F4C3A;padding-right:8px;margin:22px 0 10px}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #D9DEE2;padding:8px 10px;text-align:right;font-size:14px}th{background:#F5F6F7;width:30%;color:#4B5563}
+.st{display:inline-block;background:#E8F0EC;color:#0F4C3A;padding:3px 14px;border-radius:4px;font-weight:700}.st.rej{background:#FDF2F2;color:#A32020}
+.doc{border:1px solid #D9DEE2;border-radius:6px;padding:10px;margin-bottom:14px;page-break-inside:avoid}.doc b{display:block;margin-bottom:8px;color:#0F4C3A}.doc img{max-width:100%;max-height:520px;display:block;margin:auto}
+button{background:#0F4C3A;color:#fff;border:0;border-radius:6px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:16px}@media print{button{display:none}body{padding:0}}</style></head><body>
+<button onclick="window.print()">طباعة / حفظ PDF</button>
+<div class="hd"><h1>تقرير العميل</h1><small>تاريخ الإصدار: ${esc(fmt(new Date()))}</small></div>
+<h2>بيانات العميل</h2><table>${row("الاسم", c.full_name)}${row("رقم الهوية", c.national_id || "لا توجد هوية")}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("المصدر", c.source)}${row("الموظف", sname(c.staff_id))}${row("تاريخ الإضافة", fmt(c.created_at))}<tr><th>الحالة</th><td><span class="st ${c.status === "مرفوض" ? "rej" : ""}">${esc(c.status)}</span></td></tr>${c.status === "مرفوض" ? row("سبب الرفض", c.reject_reason) : ""}${row("ملاحظات", c.notes)}</table>
+<h2>المستندات</h2>${items.map(x => `<div class="doc"><b>${x.t}</b>${x.d ? (/\.pdf$/i.test(x.d.file_name) ? `<div>ملف PDF: ${esc(x.d.file_name)} — <a href="${x.u}" target="_blank">فتح الملف</a></div>` : `<img src="${x.u}">`) : '<div style="color:#6B7280">لا يوجد ملف</div>'}</div>`).join("")}
+</body></html>`;
+      w.document.open(); w.document.write(html); w.document.close();
+    } catch (e) { w.close(); throw e }
+  });
 }
 
 // ---------- الموظفون ----------
 async function employees() {
   const [st, cl] = await Promise.all([getStaff(), getClients()]);
-  $("#view").innerHTML = `<div class="bar"><h2 style="margin:0">الموظفون</h2><span class="sp"></span><button class="btn" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<div class="card emp" onclick="location.hash='#/employee/${e.id}'"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cl.filter(c => c.staff_id === e.id).length}</small><div class="act"><button class="btn o" style="width:100%">فتح وإدارة العملاء</button></div></div>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
+  $("#view").innerHTML = `<div class="bar"><h2 style="margin:0">الموظفون</h2><span class="sp"></span><button class="btn" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<div class="card emp" onclick="location.hash='#/employee/${e.id}'"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cl.filter(c => c.staff_id === e.id).length}</small><div class="act"><button class="btn o" style="width:100%">فتح صفحة الموظف</button></div></div>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
 }
 function addEmp() {
   modal(`<h3>موظف جديد</h3><label>اسم الموظف</label><input id="e1" autocomplete="off"><br><br><button class="btn" id="sv">إضافة</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
-  $("#sv").onclick = async () => {
+  $("#sv").onclick = () => {
     const n = $("#e1").value.trim(); if (!n) return toast("اكتب اسم الموظف", 1);
-    $("#sv").disabled = true; const { error } = await db.from("crm_staff").insert({ full_name: n });
-    if (error) { $("#sv").disabled = false; return toast(error.message, 1) }
-    await log("إضافة موظف", n); toast("تمت الإضافة"); closeM(); route();
+    run(async () => {
+      const { error } = await db.from("crm_staff").insert({ full_name: n }); if (error) return toast(error.message, 1);
+      await log("إضافة موظف", n); toast("تمت الإضافة"); closeM(); route();
+    });
   };
 }
 async function empPage(id) {
   const [st, cl] = await Promise.all([getStaff(), getClients()]); const e = st.find(x => x.id === id);
   if (!e) { $("#view").innerHTML = '<div class="card">الموظف غير موجود</div>'; return }
-  const mine = cl.filter(c => c.staff_id === id);
-  $("#view").innerHTML = `<a href="#/employees" style="color:var(--g)">← العودة للموظفين</a><br><br><div class="card"><div class="bar"><h2 style="margin:0">${esc(e.full_name)}</h2><span class="sp"></span><button class="btn" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn d" onclick="delEmp('${id}')">حذف الموظف</button></div><small style="color:var(--m)">عدد العملاء: ${mine.length}</small></div><div class="card">${clientTable(mine)}</div>`;
+  const mine = cl.filter(c => c.staff_id === id), n = s => mine.filter(c => c.status === s).length;
+  $("#view").innerHTML = `<a href="#/employees" style="color:var(--g)">← رجوع للموظفين</a><br><br>
+  <div class="card"><div class="bar"><h2 style="margin:0">${esc(e.full_name)}</h2><span class="sp"></span><button class="btn" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn d" onclick="delEmp('${id}')">حذف الموظف</button></div>
+  <div class="grid" style="margin:0"><div class="card stat" style="margin:0"><b>${mine.length}</b><span>إجمالي العملاء</span></div>${STATUS.map(s => `<div class="card stat" style="margin:0"><b style="color:${CLR[s]}">${n(s)}</b><span>${s}</span></div>`).join("")}</div></div>
+  <div class="card"><h3>عملاء ${esc(e.full_name)}</h3><div class="bar"><input id="q" placeholder="بحث بالاسم / الهوية / الجوال" autocomplete="off"><select id="fs"><option value="">كل الحالات</option>${STATUS.map(s => `<option>${s}</option>`).join("")}</select></div><div id="ct"></div></div>`;
+  const draw = () => { const q = $("#q").value.trim(), s = $("#fs").value; $("#ct").innerHTML = clientTable(mine.filter(c => (!q || [c.full_name, c.national_id, c.phone].some(v => (v || "").includes(q))) && (!s || c.status === s))) };
+  $("#q").oninput = draw; $("#fs").oninput = draw; draw();
 }
-async function delEmp(id) {
+function delEmp(id) {
   const e = STAFF.find(x => x.id === id);
   if (!confirm(`هل أنت متأكد من حذف الموظف «${e.full_name}»؟ سيبقى عملاؤه بدون موظف.`)) return;
-  const { error } = await db.from("crm_staff").delete().eq("id", id); if (error) return toast(error.message, 1);
-  await log("حذف موظف", e.full_name); toast("تم حذف الموظف"); location.hash = "#/employees";
+  run(async () => {
+    const { error } = await db.from("crm_staff").delete().eq("id", id); if (error) return toast(error.message, 1);
+    await log("حذف موظف", e.full_name); toast("تم حذف الموظف"); location.hash = "#/employees";
+  });
 }
 
 // ---------- الإحصائيات ----------
@@ -234,49 +311,6 @@ async function stats() {
   <div class="card"><h3>العملاء حسب الحالة</h3>${STATUS.map(s => `<div class="brow"><span>${s}</span><span class="tr"><span class="fl" style="display:block;width:${Math.round(n(cl, s) * 100 / tot)}%;background:${CLR[s]}"></span></span><b>${n(cl, s)}</b></div>`).join("")}</div>
   <div class="card"><h3>أداء الموظفين</h3><div class="tw"><table><tr><th>الموظف</th><th>العملاء</th>${STATUS.map(s => `<th>${s}</th>`).join("")}<th>نسبة الإنجاز</th></tr>${st.map(e => { const m = cl.filter(c => c.staff_id === e.id); return `<tr style="cursor:pointer" onclick="location.hash='#/employee/${e.id}'"><td><b>${esc(e.full_name)}</b></td><td>${m.length}</td>${STATUS.map(s => `<td>${n(m, s)}</td>`).join("")}<td>${m.length ? Math.round(n(m, "مكتمل") * 100 / m.length) : 0}%</td></tr>` }).join("") || '<tr><td colspan=8>لا يوجد موظفون</td></tr>'}</table></div></div>`;
 }
-
-// ---------- الصور (لكل عميل) ----------
-async function photoClients() {
-  const [cl, { data: ph }] = await Promise.all([getClients(), db.from("crm_photos").select("client_id")]);
-  const cnt = {}; (ph || []).forEach(p => cnt[p.client_id] = (cnt[p.client_id] || 0) + 1);
-  $("#view").innerHTML = `<h2>الصور</h2><div class="card"><input id="q" placeholder="ابحث عن عميل لعرض صوره" autocomplete="off"></div><div class="cards" id="pc"></div>`;
-  const draw = () => { const q = $("#q").value.trim(); $("#pc").innerHTML = cl.filter(c => !q || [c.full_name, c.national_id].some(v => (v || "").includes(q))).map(c => `<div class="card emp" onclick="location.hash='#/photos/${c.id}'"><div class="n">${esc(c.full_name)}</div><small>${c.national_id ? esc(c.national_id) : "لا توجد هوية"}</small><small>عدد الصور: ${cnt[c.id] || 0}</small><div class="act"><button class="btn o" style="width:100%">فتح صور العميل</button></div></div>`).join("") || '<div class="card">لا يوجد عملاء</div>' };
-  $("#q").oninput = draw; draw();
-}
-async function clientPhotos(id) {
-  const [{ data: c }, { data: ph, error }] = await Promise.all([db.from("crm_clients").select("id,full_name,national_id").eq("id", id).maybeSingle(), db.from("crm_photos").select("*").eq("client_id", id).order("created_at", { ascending: false })]);
-  if (!c) { $("#view").innerHTML = '<div class="card">العميل غير موجود</div>'; return } if (error) throw error;
-  window._ph = ph; window._pc = c;
-  $("#view").innerHTML = `<a href="#/photos" style="color:var(--g)">← كل العملاء</a><br><br><div class="bar"><h2 style="margin:0">صور العميل: ${esc(c.full_name)}</h2><span class="sp"></span><a class="btn o" href="#/client/${c.id}">ملف العميل</a><button class="btn" onclick="photoForm()">+ إضافة صور</button></div><div class="big">${ph.map(p => `<figure class="card frame"><div class="img" id="im${p.id}"><small>…</small></div><div class="ttl">${esc(p.title)}</div><div class="row"><button class="btn o" onclick="photoForm('${p.id}')">تعديل</button><button class="btn d" onclick="delPhoto('${p.id}')">حذف</button></div><button class="btn w" onclick="savePhoto('${p.id}')">حفظ الصورة</button></figure>`).join("") || '<div class="card">لا توجد صور لهذا العميل بعد. اضغط «إضافة صور».</div>'}</div>`;
-  ph.forEach(async p => { const { data: s } = await db.storage.from("crm-photos").createSignedUrl(p.file_path, 600); const el = $("#im" + p.id); if (el && s) el.innerHTML = `<img src="${s.signedUrl}" alt="${esc(p.title)}">` });
-}
-function photoForm(id) {
-  const p = id ? window._ph.find(x => x.id === id) : {}, cid = window._pc.id;
-  modal(`<h3>${id ? "تعديل الصورة" : "إضافة صور"}</h3><label>العنوان ${id ? "" : "(اختياري، وإلا يُستخدم اسم الملف)"}</label><input id="p1" value="${esc(p.title)}" autocomplete="off"><label>${id ? "استبدال الصورة (اختياري)" : "اختر صورة أو أكثر"}</label><input id="p2" type="file" accept="image/*" ${id ? "" : "multiple"}><br><br><button class="btn" id="sv">حفظ</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
-  $("#sv").onclick = async () => {
-    const t = $("#p1").value.trim(), fs = [...$("#p2").files];
-    if (!id && !fs.length) return toast("اختر صورة", 1); if (!id && !fs.length) return; if (id && !t) return toast("العنوان مطلوب", 1);
-    if (fs.some(f => f.size > 10485760)) return toast("الحد الأقصى 10MB لكل صورة", 1);
-    $("#sv").disabled = true; $("#sv").textContent = "جارٍ الحفظ…";
-    const up = async f => { const path = `${cid}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}${f.name.slice(f.name.lastIndexOf("."))}`; const u = await db.storage.from("crm-photos").upload(path, f); if (u.error) throw u.error; return path };
-    try {
-      if (id) {
-        const v = { title: t }; if (fs[0]) { v.file_path = await up(fs[0]); v.file_name = fs[0].name }
-        const r = await db.from("crm_photos").update(v).eq("id", id); if (r.error) throw r.error;
-        if (fs[0]) await db.storage.from("crm-photos").remove([p.file_path]);
-      } else for (const f of fs) {
-        const r = await db.from("crm_photos").insert({ client_id: cid, title: (fs.length === 1 && t) || f.name.replace(/\.[^.]+$/, ""), file_path: await up(f), file_name: f.name, uploaded_by: ME.id }); if (r.error) throw r.error;
-      }
-      await log(id ? "تعديل صورة" : "إضافة صور", window._pc.full_name); toast("تم الحفظ"); closeM(); route();
-    } catch (e) { $("#sv").disabled = false; $("#sv").textContent = "حفظ"; toast(e.message, 1) }
-  };
-}
-async function delPhoto(id) {
-  const p = window._ph.find(x => x.id === id); if (!confirm(`حذف الصورة «${p.title}»؟`)) return;
-  const { error } = await db.from("crm_photos").delete().eq("id", id); if (error) return toast(error.message, 1);
-  await db.storage.from("crm-photos").remove([p.file_path]); toast("تم الحذف"); route();
-}
-function savePhoto(id) { const p = window._ph.find(x => x.id === id); dl("crm-photos", p.file_path, p.file_name || p.title) }
 
 boot();
 </script></body></html>
