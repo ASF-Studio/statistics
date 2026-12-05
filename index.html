@@ -6,47 +6,70 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--g:#0F4C3A;--gl:#E8F0EC;--bg:#F5F6F7;--b:#D9DEE2;--t:#1F2937;--m:#6B7280;--r:#A32020}
-*{box-sizing:border-box}body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--t)}
+:root{--g:#0F4C3A;--gl:#E8F0EC;--bg:#F5F6F7;--b:#D9DEE2;--t:#1F2937;--m:#6B7280;--r:#A32020;--rad:8px;--sp:16px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--t);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 button,input,select,textarea{font:inherit}
-.btn{background:#E3EEE8;color:var(--g);border:1px solid #9FC0AF;border-radius:6px;padding:8px 16px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block;text-align:center}
-.btn:hover{background:#D5E6DC}.btn.o{background:#fff;border-color:#C3D0C9}.btn.o:hover{background:#F3F7F5}.btn.d{background:#FBECEC;color:var(--r);border-color:#E3B9B9}.btn.d:hover{background:#F6DCDC}.btn:disabled{opacity:.5;cursor:default}.btn.w{width:100%}
-input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--b);border-radius:6px;background:#fff;color:var(--t)}
+a{color:var(--g)}
+.btn{background:#E3EEE8;color:var(--g);border:1px solid #9FC0AF;border-radius:var(--rad);padding:8px 16px;min-height:40px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.btn:hover{background:#D5E6DC}.btn.o{background:#fff;border-color:#C3D0C9}.btn.o:hover{background:#F3F7F5}.btn.d{background:#FBECEC;color:var(--r);border-color:#E3B9B9}.btn.d:hover{background:#F6DCDC}.btn:disabled{opacity:.5;cursor:default}.btn.w{width:100%}.btn.sm{min-height:34px;padding:4px 12px;font-size:13px}
+input,select,textarea{width:100%;min-height:42px;padding:9px 10px;border:1px solid var(--b);border-radius:var(--rad);background:#fff;color:var(--t);font-size:16px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--gl);border-color:var(--g)}
 label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}
-h2{margin:0 0 14px;color:var(--g);font-size:20px}h3{margin:0 0 10px;color:var(--g)}
-.card{background:#fff;border:1px solid var(--b);border-radius:8px;padding:18px;margin-bottom:16px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
-.stat{text-align:center;margin:0}.stat b{display:block;font-size:30px;color:var(--g)}.stat span{color:var(--m);font-size:13px}
-header{background:#fff;border-bottom:3px solid var(--g);padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+h2{margin:0;color:var(--g);font-size:20px}h3{margin:0 0 10px;color:var(--g);font-size:16px}
+small{color:var(--m)}
+.card{background:#fff;border:1px solid var(--b);border-radius:var(--rad);padding:var(--sp);margin-bottom:var(--sp)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:var(--sp)}
+.stat{text-align:center;margin:0}.stat b{display:block;font-size:28px;color:var(--g)}.stat span{color:var(--m);font-size:13px}
+header{background:#fff;border-bottom:3px solid var(--g);padding:10px var(--sp);display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
 header .brand{font-weight:700;color:var(--g);font-size:18px}header .sp{flex:1}
-#nav{display:flex;gap:6px;flex-wrap:wrap}#nav button{background:#fff;border:1px solid var(--b);color:var(--t);border-radius:6px;padding:8px 18px;cursor:pointer;font-weight:600}
+#nav{display:flex;gap:6px;flex-wrap:wrap}#nav button{background:#fff;border:1px solid var(--b);color:var(--t);border-radius:var(--rad);padding:8px 16px;min-height:40px;cursor:pointer;font-weight:600}
 #nav button.on{background:#D5E6DC;border-color:#7FA895;color:var(--g)}
-main{max-width:1200px;margin:0 auto;padding:18px}
-#login{max-width:380px;margin:10vh auto;padding:0 14px}#app{display:none}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text-align:right;border-bottom:1px solid #eceff1;white-space:nowrap}th{background:#F9FAFB;color:var(--m);font-weight:600}
-.tag{background:var(--gl);color:var(--g);border-radius:4px;padding:2px 10px;font-size:12px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.bar>*{flex:1;min-width:130px}.bar>.btn,.bar>h2{flex:0 0 auto}.bar>.sp{flex:1}
+main{max-width:1200px;margin:0 auto;padding:var(--sp)}
+#login{max-width:380px;margin:8vh auto;padding:0 14px}#app{display:none}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text-align:right;border-bottom:1px solid #eceff1;white-space:nowrap}th{background:#F9FAFB;color:var(--m);font-weight:600}
+.tag{background:var(--gl);color:var(--g);border-radius:4px;padding:2px 10px;font-size:12px;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.bar>*{flex:1;min-width:130px}.bar>.btn,.bar>h2{flex:0 0 auto;min-width:0}.bar>.sp{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
-.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-.emp{border-right:5px solid var(--g);min-height:150px;display:flex;flex-direction:column;gap:6px;margin:0;cursor:pointer}
-.emp:hover{background:#FBFCFB}.emp .n{font-size:21px;font-weight:700}.emp small{color:var(--m)}.emp .act{margin-top:auto;padding-top:8px}
-.docs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.docs iframe,.docs img{width:100%;height:220px;border:1px solid var(--b);border-radius:6px;object-fit:contain}
-.brow{display:flex;align-items:center;gap:10px;margin:10px 0}.brow>span:first-child{width:130px;font-size:14px}.brow .tr{flex:1;background:#EEF1F0;border-radius:4px;height:16px;overflow:hidden}.brow .fl{height:100%}.brow b{width:36px;text-align:left}
-#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}#modal>div{background:#fff;border-radius:8px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
-#toast{position:fixed;bottom:16px;left:16px;display:flex;flex-direction:column;gap:6px;z-index:99}#toast div{background:var(--g);color:#fff;padding:10px 16px;border-radius:6px}#toast .e{background:var(--r)}
+.cards{display:grid;gap:var(--sp);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.tile{border-right:5px solid var(--g);min-height:120px;display:flex;flex-direction:column;gap:6px;margin:0;cursor:pointer;text-decoration:none;color:var(--t)}
+.tile:hover{background:#FBFCFB}.tile .n{font-size:19px;font-weight:700;color:var(--g)}.tile .act{margin-top:auto;padding-top:8px}
+.hero{text-align:center;padding:28px var(--sp)}.hero p{color:var(--m);margin:8px 0 0}
+.cl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border:1px solid var(--b);border-radius:var(--rad);margin-bottom:10px;background:#fff}
+.cl .cm{flex:1 1 200px;min-width:0;display:flex;flex-direction:column}.cl .cn{font-weight:700;font-size:16px;text-decoration:none;color:var(--g)}
+.cl .cs{flex:0 0 170px}.cl .ca{display:flex;gap:6px;flex-wrap:wrap}
+.rs{color:var(--r);font-size:13px}
+.docs{display:grid;gap:var(--sp);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.docs iframe,.docs img{width:100%;height:220px;border:1px solid var(--b);border-radius:var(--rad);object-fit:contain}
+.ph{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.ph>div{position:relative}.ph img{width:100%;height:130px;object-fit:cover;border:1px solid var(--b);border-radius:var(--rad);display:block}.ph .btn{position:absolute;top:4px;left:4px;min-height:28px;padding:0 8px;font-size:12px}
+.brow{display:flex;align-items:center;gap:10px;margin:10px 0}.brow>span:first-child{width:120px;font-size:14px}.brow .tr{flex:1;background:#EEF1F0;border-radius:4px;height:16px;overflow:hidden}.brow .fl{height:100%}.brow b{width:36px;text-align:left}
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}#modal>div{background:#fff;border-radius:var(--rad);padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+#toast{position:fixed;bottom:16px;left:16px;right:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:99;pointer-events:none}#toast div{background:var(--g);color:#fff;padding:10px 16px;border-radius:var(--rad)}#toast .e{background:var(--r)}
 #lock{position:fixed;inset:0;background:#fff;z-index:200;display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
-#lock h1{color:var(--r);margin:0 0 8px}#lock p{color:var(--m);margin:6px 0}#lk{font-size:72px;font-weight:700;color:var(--g);direction:ltr;margin-top:10px}
+#lock h1{color:var(--r);margin:0 0 8px}#lock p{color:var(--m);margin:6px 0}#lk{font-size:64px;font-weight:700;color:var(--g);direction:ltr;margin-top:10px}
 .spin{text-align:center;padding:30px;color:var(--m)}
 #ld{position:fixed;inset:0;background:#ffffffd9;z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--g);font-weight:700}
 #ld i{width:46px;height:46px;border:5px solid var(--gl);border-top-color:var(--g);border-radius:50%;animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
-.why{background:#FDF2F2;border:1px solid #F0C9C9;color:var(--r);border-radius:6px;padding:10px 12px;margin-top:10px}
+.why{background:#FDF2F2;border:1px solid #F0C9C9;color:var(--r);border-radius:var(--rad);padding:10px 12px;margin-top:10px}
+@media(max-width:640px){
+:root{--sp:12px}
+body{font-size:14px}
+header{gap:8px}header .brand{font-size:16px}
+#nav{order:3;flex:1 1 100%;flex-wrap:nowrap}#nav button{flex:1;padding:8px 6px;font-size:14px}
+.two{grid-template-columns:1fr}
+.bar>*{flex:1 1 100%}.bar>.btn,.bar>h2{flex:1 1 auto}.bar>h2{flex-basis:100%}.bar>.sp{display:none}
+.cl .cs{flex:1 1 100%}.cl .ca{flex:1 1 100%}.cl .ca .btn{flex:1}
+.grid{grid-template-columns:repeat(2,1fr)}
+.brow>span:first-child{width:92px;font-size:13px}
+.hero{padding:20px var(--sp)}
+#modal>div{padding:16px}
+}
 </style></head><body>
 <div id="ld"><i></i><span>جارٍ التنفيذ… الرجاء الانتظار</span></div><div id="toast"></div><div id="modal"><div id="mb"></div></div>
 <div id="lock"><div><h1>تم حظرك مؤقتاً</h1><p>تجاوزت عدد المحاولات المسموحة للرقم الموحد</p><p>الوقت المتبقي للمحاولة من جديد</p><div id="lk">00:00</div></div></div>
 <div id="login"><div class="card" id="lbox"></div></div>
 <div id="app">
-<header><span class="brand">نظام إدارة العملاء</span><nav id="nav"></nav><span class="sp"></span><button class="btn o" onclick="logout()">خروج</button></header>
+<header><span class="brand">نظام إدارة العملاء</span><span class="sp"></span><button class="btn o sm" onclick="logout()">خروج</button><nav id="nav"></nav></header>
 <main id="view"></main></div>
 
 <script>
@@ -59,7 +82,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const STATUS = ["جديد", "قيد المعالجة", "بانتظار المستندات", "مكتمل", "مرفوض"];
 const CLR = { "جديد": "#3E7C67", "قيد المعالجة": "#8FB3A5", "بانتظار المستندات": "#C5D8CF", "مكتمل": "#0F4C3A", "مرفوض": "#A32020" };
 const DOCS = ["ملف العميل", "تعريف بالراتب", "مدد وأجور", "مستندات أخرى"];
-let ME = null, STAFF = [];
+const PH = "صور العميل";
+let ME = null, STAFF = [], PREV = "", PS = 0, _rs = 0;
 const fmt = d => d ? new Date(d).toLocaleString("ar-SA") : "";
 const sname = id => (STAFF.find(s => s.id === id) || {}).full_name || "بدون موظف";
 const load = () => '<div class="spin">جارٍ التحميل…</div>';
@@ -129,17 +153,29 @@ async function boot() {
   const { data, error } = await db.from("crm_employees").select("id,is_active").eq("auth_user_id", session.user.id).maybeSingle();
   if (error || !data || !data.is_active) { await db.auth.signOut(); toast("تعذر فتح الجلسة، أعد الدخول", 1); return stage1() }
   ME = data; $("#login").style.display = "none"; $("#app").style.display = "block";
-  $("#nav").innerHTML = [["home", "الصفحة الرئيسية"], ["stats", "الإحصائيات"], ["employees", "الموظفين"]].map(([k, v]) => `<button data-k="${k}" onclick="location.hash='#/${k}'">${v}</button>`).join("");
+  $("#nav").innerHTML = [["home", "الرئيسية"], ["employees", "الموظفين"], ["stats", "الإحصائيات"]].map(([k, v]) => `<button data-k="${k}" onclick="go('${k}')">${v}</button>`).join("");
   route();
 }
+// ---------- التنقل وحفظ الموضع ----------
+const tabOf = h => { const k = (h || "").replace("#/", "").split("/")[0] || "home"; return { client: "employees", employee: "employees" }[k] || k };
+function go(k) {
+  const cur = tabOf(location.hash);
+  if (k === "stats") { PS = window.scrollY; location.hash = "#/stats"; return }
+  // من الإحصائيات: الرجوع لنفس المكان السابق إن كان ضمن نفس القسم
+  if (cur === "stats" && PREV && tabOf(PREV) === k) return goBack();
+  location.hash = "#/" + k;
+}
+function goBack() { _rs = PS; location.hash = PREV || "#/home" }
 window.onhashchange = () => ME && route();
 function route() {
   const p = location.hash.replace("#/", "").split("/"), k = p[0] || "home";
-  const tab = { client: "home", employee: "employees" }[k] || k;
+  if (k !== "stats") PREV = location.hash || "#/home";
+  const tab = tabOf(location.hash);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === tab));
   const f = { home, stats, employees, employee: empPage, client: profile }[k] || home;
   $("#view").innerHTML = load(); window.scrollTo(0, 0);
-  f(p[1]).catch(e => { $("#view").innerHTML = `<div class="card">حدث خطأ: ${esc(e.message)}</div>` });
+  f(p[1]).then(() => { if (_rs) { const y = _rs; _rs = 0; setTimeout(() => window.scrollTo(0, y), 60) } })
+    .catch(e => { $("#view").innerHTML = `<div class="card">حدث خطأ: ${esc(e.message)}</div>` });
 }
 async function getStaff() { const { data, error } = await db.from("crm_staff").select("*").order("created_at"); if (error) throw error; STAFF = data || []; return STAFF }
 async function getClients() { const { data, error } = await db.from("crm_clients").select("*").order("created_at", { ascending: false }); if (error) throw error; window._all = data || []; return window._all }
@@ -153,15 +189,19 @@ function exportXlsx(list, name) {
 }
 const findC = id => (window._all || []).find(x => x.id === id) || {};
 
+// ---------- الصفحة الرئيسية (عامة) ----------
+async function home() {
+  $("#view").innerHTML = `<div class="card hero"><h2>مرحباً بك في نظام إدارة العملاء</h2><p>اختر القسم المناسب للبدء.</p></div>
+  <div class="cards">
+  <a class="card tile" href="#/employees"><div class="n">الموظفون</div><small>إدارة الموظفين وفتح صفحة كل موظف وعملائه.</small><div class="act"><span class="btn o w">فتح القسم</span></div></a>
+  <a class="card tile" href="#/stats" onclick="PS=window.scrollY"><div class="n">الإحصائيات</div><small>نظرة عامة على العملاء وأداء الموظفين.</small><div class="act"><span class="btn o w">فتح القسم</span></div></a>
+  <div class="card tile" onclick="run(async()=>{await getStaff();exportXlsx(await getClients(),'clients')})"><div class="n">تصدير كل العملاء</div><small>تنزيل ملف Excel يحتوي على جميع العملاء.</small><div class="act"><span class="btn o w">تصدير Excel</span></div></div>
+  </div>`;
+}
+
 // ---------- العملاء ----------
 function clientTable(list) {
-  return `<div class="tw"><table><thead><tr><th>العميل</th><th>الجوال</th><th>الحالة</th><th></th></tr></thead><tbody>${list.map(c => `<tr><td><a href="#/client/${c.id}" style="color:var(--g);text-decoration:none"><b>${esc(c.full_name)}</b></a><br><small style="color:var(--m)">${c.national_id ? esc(c.national_id) : "لا توجد هوية"}</small></td><td>${esc(c.phone)}</td><td><select data-prev="${esc(c.status)}" onchange="statusChange('${c.id}',this)">${STATUS.map(x => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select>${c.status === "مرفوض" && c.reject_reason ? `<br><small style="color:var(--r);white-space:normal">السبب: ${esc(c.reject_reason)}</small>` : ""}</td><td><button class="btn o" onclick="editClient('${c.id}')">تعديل</button> <button class="btn d" onclick="delClient('${c.id}')">حذف</button></td></tr>`).join("") || `<tr><td colspan=4>لا يوجد عملاء</td></tr>`}</tbody></table></div>`;
-}
-async function home() {
-  const [cl] = await Promise.all([getClients(), getStaff()]);
-  $("#view").innerHTML = `<div class="bar"><h2 style="margin:0">العملاء</h2><span class="sp"></span><button class="btn" onclick="exportXlsx(window._cur,'clients')">تصدير Excel</button></div>${STAFF.length ? "" : '<div class="card">لإضافة عميل لازم يكون عندك موظف أولاً. افتح «الموظفين» وأضف موظفاً، ثم ادخل صفحته وأضف عملاءه.</div>'}<div class="card"><div class="bar"><input id="q" placeholder="بحث بالاسم / الهوية / الجوال" autocomplete="off"><select id="fs"><option value="">كل الحالات</option>${STATUS.map(s => `<option>${s}</option>`).join("")}</select><select id="fe"><option value="">كل الموظفين</option>${STAFF.map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join("")}</select></div><div id="ct"></div></div>`;
-  const draw = () => { const q = $("#q").value.trim(), s = $("#fs").value, e = $("#fe").value; window._cur = cl.filter(c => (!q || [c.full_name, c.national_id, c.phone].some(v => (v || "").includes(q))) && (!s || c.status === s) && (!e || c.staff_id === e)); $("#ct").innerHTML = clientTable(window._cur) };
-  ["q", "fs", "fe"].forEach(i => $("#" + i).oninput = draw); draw();
+  return list.map(c => `<div class="cl"><div class="cm"><a class="cn" href="#/client/${c.id}">${esc(c.full_name)}</a><small>${c.national_id ? esc(c.national_id) : "لا توجد هوية"} • ${esc(c.phone) || "—"}</small>${c.status === "مرفوض" && c.reject_reason ? `<span class="rs">السبب: ${esc(c.reject_reason)}</span>` : ""}</div><div class="cs"><select data-prev="${esc(c.status)}" onchange="statusChange('${c.id}',this)">${STATUS.map(x => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select></div><div class="ca"><a class="btn" href="#/client/${c.id}">ملف العميل</a><button class="btn o" onclick="editClient('${c.id}')">تعديل</button><button class="btn d" onclick="delClient('${c.id}')">حذف</button></div></div>`).join("") || '<div class="spin">لا يوجد عملاء</div>';
 }
 function statusChange(id, el) {
   const st = el.value, prev = el.dataset.prev;
@@ -169,12 +209,12 @@ function statusChange(id, el) {
   run(async () => {
     const { error } = await db.from("crm_clients").update({ status: st, reject_reason: null }).eq("id", id);
     if (error) { el.value = prev; return toast(error.message, 1) }
-    toast("تم تحديث الحالة"); route();
+    toast("تم تحديث الحالة"); _rs = window.scrollY; route();
   });
 }
 function rejectDialog(id) {
   const c = findC(id);
-  modal(`<h3>سبب الرفض</h3><p>العميل: <b>${esc(c.full_name)}</b></p><label>اكتب سبب الرفض (مطلوب)</label><textarea id="rr" rows="4">${esc(c.reject_reason)}</textarea><br><br><button class="btn d" id="sv">تأكيد الرفض</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
+  modal(`<h3>سبب الرفض</h3><p>العميل: <b>${esc(c.full_name)}</b></p><label>اكتب سبب الرفض (مطلوب)</label><textarea id="rr" rows="4">${esc(c.reject_reason)}</textarea><br><br><div class="bar"><button class="btn d" id="sv">تأكيد الرفض</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
   $("#sv").onclick = () => {
     const r = $("#rr").value.trim(); if (!r) return toast("اكتب سبب الرفض", 1);
     run(async () => {
@@ -184,22 +224,22 @@ function rejectDialog(id) {
   };
 }
 function askDelete(id, name) {
-  modal(`<h3>تم رفض العميل</h3><p>هل تريد حذف العميل «${esc(name)}» نهائياً؟</p><button class="btn d" onclick="closeM();delClient('${id}',true)">نعم، احذفه</button> <button class="btn o" onclick="closeM()">لا، أبقه</button>`);
+  modal(`<h3>تم رفض العميل</h3><p>هل تريد حذف العميل «${esc(name)}» نهائياً؟</p><div class="bar"><button class="btn d" onclick="closeM();delClient('${id}',true)">نعم، احذفه</button><button class="btn o" onclick="closeM()">لا، أبقه</button></div>`);
 }
 function delClient(id, skip) {
   const c = findC(id);
-  if (!skip && !confirm(`حذف العميل «${c.full_name || ""}» ومستنداته نهائياً؟`)) return;
+  if (!skip && !confirm(`حذف العميل «${c.full_name || ""}» ومستنداته وصوره نهائياً؟`)) return;
   run(async () => {
     const { data: dc } = await db.from("crm_client_documents").select("file_path").eq("client_id", id);
     if (dc?.length) await db.storage.from("crm-client-docs").remove(dc.map(x => x.file_path));
     const { error } = await db.from("crm_clients").delete().eq("id", id); if (error) return toast(error.message, 1);
-    await log("حذف عميل", c.full_name); toast("تم الحذف"); if (location.hash.startsWith("#/client")) location.hash = "#/home"; else route();
+    await log("حذف عميل", c.full_name); toast("تم الحذف"); if (location.hash.startsWith("#/client")) location.hash = c.staff_id ? "#/employee/" + c.staff_id : "#/employees"; else route();
   });
 }
 function editClient(id, staffId) {
   const c = findC(id);
   const f = (k, l, t = "text") => `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(c[k])}" autocomplete="off">`;
-  modal(`<h3>${id ? "تعديل عميل" : "عميل جديد"}</h3>${f("full_name", "الاسم الكامل *")}<div class="two"><div>${f("national_id", "رقم الهوية (اختياري)")}</div><div>${f("phone", "الجوال")}</div></div><div class="two"><div>${f("nationality", "الجنسية")}</div><div>${f("source", "مصدر العميل")}</div></div>${f("email", "البريد الإلكتروني", "email")}<label>الحالة</label><select id="f_status" onchange="$('#rw').style.display=this.value==='مرفوض'?'block':'none'">${STATUS.map(s => `<option ${s === (c.status || "جديد") ? "selected" : ""}>${s}</option>`).join("")}</select><div id="rw" style="display:${c.status === "مرفوض" ? "block" : "none"}"><label>سبب الرفض *</label><textarea id="f_why" rows="2">${esc(c.reject_reason)}</textarea></div><label>ملاحظات</label><textarea id="f_notes" rows="3">${esc(c.notes)}</textarea><br><br><button class="btn" id="sv">حفظ</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
+  modal(`<h3>${id ? "تعديل عميل" : "عميل جديد"}</h3>${f("full_name", "الاسم الكامل *")}<div class="two"><div>${f("national_id", "رقم الهوية (اختياري)")}</div><div>${f("phone", "الجوال")}</div></div><div class="two"><div>${f("nationality", "الجنسية")}</div><div>${f("source", "مصدر العميل")}</div></div>${f("email", "البريد الإلكتروني", "email")}<label>الحالة</label><select id="f_status" onchange="$('#rw').style.display=this.value==='مرفوض'?'block':'none'">${STATUS.map(s => `<option ${s === (c.status || "جديد") ? "selected" : ""}>${s}</option>`).join("")}</select><div id="rw" style="display:${c.status === "مرفوض" ? "block" : "none"}"><label>سبب الرفض *</label><textarea id="f_why" rows="2">${esc(c.reject_reason)}</textarea></div><label>ملاحظات</label><textarea id="f_notes" rows="3">${esc(c.notes)}</textarea><br><br><div class="bar"><button class="btn" id="sv">حفظ</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
   $("#sv").onclick = () => {
     const v = { status: $("#f_status").value, notes: $("#f_notes").value };
     ["full_name", "national_id", "phone", "email", "nationality", "source"].forEach(k => v[k] = $("#f_" + k).value.trim() || null);
@@ -212,7 +252,7 @@ function editClient(id, staffId) {
       if (id) r = await db.from("crm_clients").update(v).eq("id", id);
       else { r = await db.from("crm_clients").insert({ ...v, staff_id: staffId, assigned_employee_id: ME.id }).select("id").single(); cid = r.data?.id }
       if (r.error) return toast(r.error.message, 1);
-      await log(id ? "تعديل عميل" : "إضافة عميل", v.full_name); toast("تم الحفظ"); closeM(); route();
+      await log(id ? "تعديل عميل" : "إضافة عميل", v.full_name); toast("تم الحفظ"); closeM(); _rs = window.scrollY; route();
       if (v.status === "مرفوض" && c.status !== "مرفوض") askDelete(cid, v.full_name);
     });
   };
@@ -221,15 +261,27 @@ function editClient(id, staffId) {
 // ---------- صفحة العميل ----------
 async function profile(id) {
   await getStaff();
-  const [{ data: c }, { data: ds }] = await Promise.all([db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id)]);
+  const [{ data: c }, { data: all }] = await Promise.all([db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id)]);
   if (!c) { $("#view").innerHTML = '<div class="card">العميل غير موجود</div>'; return }
+  const ds = (all || []).filter(x => x.doc_type !== PH), phs = (all || []).filter(x => x.doc_type === PH);
   window._all = [c];
-  const row = (a, b) => b ? `<div><small style="color:var(--m)">${a}</small><div>${esc(b)}</div></div>` : "";
-  $("#view").innerHTML = `<a href="#/${c.staff_id ? "employee/" + c.staff_id : "home"}" style="color:var(--g)">← رجوع</a><br><br><div class="card"><div class="bar"><h2 style="margin:0">${esc(c.full_name)} <span class="tag">${esc(c.status)}</span></h2><span class="sp"></span><button class="btn" onclick="report('${c.id}')">إصدار تقرير العميل</button><button class="btn o" onclick="editClient('${c.id}')">تعديل</button><button class="btn d" onclick="delClient('${c.id}')">حذف</button></div><div class="grid">${row("رقم الهوية", c.national_id)}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("المصدر", c.source)}${row("تاريخ الإضافة", fmt(c.created_at))}</div>${c.status === "مرفوض" ? `<div class="why"><b>سبب الرفض:</b> ${esc(c.reject_reason) || "—"}</div>` : ""}${c.notes ? `<p><b>ملاحظات:</b> ${esc(c.notes)}</p>` : ""}</div><h3>مستندات العميل</h3><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card"><h3>${t}</h3><div id="pv${i}">${d ? "…" : '<small style="color:var(--m)">لا يوجد ملف</small>'}</div>${d ? `<small>${fmt(d.uploaded_at)}</small>` : ""}<div class="bar" style="margin:8px 0 0"><label class="btn" style="margin:0">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}',${i},this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('crm-client-docs','${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
+  const row = (a, b) => b ? `<div><small>${a}</small><div>${esc(b)}</div></div>` : "";
+  $("#view").innerHTML = `<div class="top"><a href="#/${c.staff_id ? "employee/" + c.staff_id : "employees"}">← رجوع</a></div>
+  <div class="card"><div class="bar"><h2>${esc(c.full_name)} <span class="tag">${esc(c.status)}</span></h2></div>
+  <div class="bar"><button class="btn" onclick="report('${c.id}',1)">طباعة</button><button class="btn" onclick="exportXlsx([findC('${c.id}')],'client')">تصدير Excel</button><button class="btn o" onclick="report('${c.id}')">عرض التقرير</button><button class="btn o" onclick="editClient('${c.id}')">تعديل</button><button class="btn d" onclick="delClient('${c.id}')">حذف</button></div>
+  <div class="grid">${row("رقم الهوية", c.national_id)}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("المصدر", c.source)}${row("الموظف", c.staff_id ? sname(c.staff_id) : "")}${row("تاريخ الإضافة", fmt(c.created_at))}</div>${c.status === "مرفوض" ? `<div class="why"><b>سبب الرفض:</b> ${esc(c.reject_reason) || "—"}</div>` : ""}${c.notes ? `<p><b>ملاحظات:</b> ${esc(c.notes)}</p>` : ""}</div>
+  <div class="card"><div class="bar"><h3 style="margin:0;flex:1">صور العميل</h3><label class="btn" style="margin:0">+ إضافة صور<input type="file" hidden multiple accept="image/*" onchange="upPhotos('${id}',this.files)"></label></div><div class="ph" id="phg">${phs.length ? "" : '<small>لا توجد صور</small>'}</div></div>
+  <h3>مستندات العميل</h3><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card" style="margin:0"><h3>${t}</h3><div id="pv${i}">${d ? "…" : '<small>لا يوجد ملف</small>'}</div>${d ? `<small>${fmt(d.uploaded_at)}</small>` : ""}<div class="bar" style="margin:8px 0 0"><label class="btn" style="margin:0">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}',${i},this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('crm-client-docs','${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
   DOCS.forEach(async (t, i) => {
     const d = ds.find(x => x.doc_type === t); if (!d) return;
     const { data } = await db.storage.from("crm-client-docs").createSignedUrl(d.file_path, 600); if (!data) return;
     $("#pv" + i).innerHTML = /\.pdf$/i.test(d.file_name) ? `<iframe src="${data.signedUrl}"></iframe>` : `<img src="${data.signedUrl}">`;
+  });
+  phs.forEach(async p => {
+    const { data } = await db.storage.from("crm-client-docs").createSignedUrl(p.file_path, 600); if (!data) return;
+    const el = document.createElement("div"); el.innerHTML = `<a href="${data.signedUrl}" target="_blank"><img src="${data.signedUrl}" alt=""></a><button class="btn d">حذف</button>`;
+    el.querySelector("button").onclick = () => delPhoto(p.id, p.file_path, id);
+    $("#phg")?.append(el);
   });
 }
 async function dl(bucket, path, name) { const { data } = await db.storage.from(bucket).createSignedUrl(path, 60, { download: name }); if (data) location.href = data.signedUrl; else toast("تعذر التنزيل", 1) }
@@ -241,23 +293,43 @@ function upDoc(cid, i, file) {
     const { data: old } = await db.from("crm_client_documents").select("id,file_path").eq("client_id", cid).eq("doc_type", type);
     if (old?.length) { await db.storage.from("crm-client-docs").remove(old.map(o => o.file_path)); await db.from("crm_client_documents").delete().in("id", old.map(o => o.id)) }
     const { error } = await db.from("crm_client_documents").insert({ client_id: cid, doc_type: type, file_path: path, file_name: file.name, uploaded_by: ME.id });
-    if (error) return toast(error.message, 1); toast("تم الرفع"); profile(cid);
+    if (error) return toast(error.message, 1); toast("تم الرفع"); _rs = window.scrollY; profile(cid);
+  });
+}
+function upPhotos(cid, files) {
+  files = [...(files || [])]; if (!files.length) return;
+  if (files.some(f => f.size > 10485760)) return toast("الحد الأقصى لكل صورة 10MB", 1);
+  run(async () => {
+    let n = 0;
+    for (const file of files) {
+      const path = `${cid}/photos/${Date.now()}-${n++}${file.name.slice(file.name.lastIndexOf("."))}`;
+      const up = await db.storage.from("crm-client-docs").upload(path, file); if (up.error) return toast(up.error.message, 1);
+      const { error } = await db.from("crm_client_documents").insert({ client_id: cid, doc_type: PH, file_path: path, file_name: file.name, uploaded_by: ME.id });
+      if (error) return toast(error.message, 1);
+    }
+    toast("تمت إضافة الصور"); _rs = window.scrollY; profile(cid);
+  });
+}
+function delPhoto(pid, path, cid) {
+  if (!confirm("حذف هذه الصورة؟")) return;
+  run(async () => {
+    await db.storage.from("crm-client-docs").remove([path]);
+    const { error } = await db.from("crm_client_documents").delete().eq("id", pid); if (error) return toast(error.message, 1);
+    toast("تم حذف الصورة"); _rs = window.scrollY; profile(cid);
   });
 }
 
 // ---------- تقرير العميل (طباعة / PDF) ----------
-async function report(id) {
+async function report(id, pr) {
   const w = window.open("", "_blank"); if (!w) return toast("اسمح بالنوافذ المنبثقة ثم اضغط الزر مرة ثانية", 1);
   w.document.write('<p style="font-family:sans-serif;padding:24px">جارٍ إعداد التقرير…</p>');
-  const r = await run(async () => {
+  await run(async () => {
     try {
-      const [{ data: c }, { data: ds }] = await Promise.all([db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id)]);
+      const [{ data: c }, { data: all }] = await Promise.all([db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id)]);
+      const sign = async d => { const { data } = await db.storage.from("crm-client-docs").createSignedUrl(d.file_path, 3600); return data?.signedUrl };
       const items = [];
-      for (const t of DOCS) {
-        const d = (ds || []).find(x => x.doc_type === t); let u = null;
-        if (d) { const { data } = await db.storage.from("crm-client-docs").createSignedUrl(d.file_path, 3600); u = data?.signedUrl }
-        items.push({ t, d, u });
-      }
+      for (const t of DOCS) { const d = (all || []).find(x => x.doc_type === t); items.push({ t, d, u: d ? await sign(d) : null }) }
+      const phu = []; for (const p of (all || []).filter(x => x.doc_type === PH)) { const u = await sign(p); if (u) phu.push(u) }
       const rej = c.status === "مرفوض" ? "rej" : "";
       const pairs = [["الاسم", c.full_name], ["رقم الهوية", c.national_id], ["الجوال", c.phone], ["البريد", c.email], ["الجنسية", c.nationality], ["المصدر", c.source], ["تاريخ الإضافة", fmt(c.created_at)]].filter(x => x[1]).map(x => [x[0], esc(x[1])]);
       pairs.push(["الحالة", `<span class="st ${rej}">${esc(c.status)}</span>`]);
@@ -266,22 +338,25 @@ async function report(id) {
       if (c.status === "مرفوض" && c.reject_reason) trs += `<tr><th>سبب الرفض</th><td colspan="3">${esc(c.reject_reason)}</td></tr>`;
       if (c.notes) trs += `<tr><th>ملاحظات</th><td colspan="3">${esc(c.notes)}</td></tr>`;
       const have = items.filter(x => x.d);
-      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير العميل - ${esc(c.full_name)}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير العميل - ${esc(c.full_name)}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>
 @page{size:A4;margin:10mm}
-body{font-family:Cairo,sans-serif;color:#1F2937;margin:0 auto;padding:14px;max-width:820px;font-size:12px}
-.tb{margin-bottom:10px}.b{background:#E3EEE8;color:#0F4C3A;border:1px solid #9FC0AF;border-radius:6px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer;margin-left:6px}.b:hover{background:#D5E6DC}
+body{font-family:Cairo,sans-serif;color:#1F2937;margin:0 auto;padding:14px;max-width:820px;font-size:12px;overflow-wrap:anywhere}
+.tb{margin-bottom:10px}.b{background:#E3EEE8;color:#0F4C3A;border:1px solid #9FC0AF;border-radius:8px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer;margin-left:6px}.b:hover{background:#D5E6DC}
 .hd{border-bottom:2px solid #0F4C3A;padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end}
 h1{margin:0;color:#0F4C3A;font-size:18px}h2{color:#0F4C3A;font-size:13px;margin:12px 0 6px}
 table{width:100%;border-collapse:collapse}th,td{border:1px solid #D9DEE2;padding:4px 8px;text-align:right}th{background:#F5F6F7;width:16%;color:#4B5563;font-weight:600}
 .st{display:inline-block;background:#E8F0EC;color:#0F4C3A;padding:1px 12px;border-radius:4px;font-weight:700}.st.rej{background:#FDF2F2;color:#A32020}
 .docs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.doc{border:1px solid #D9DEE2;border-radius:4px;padding:6px;break-inside:avoid}.doc b{display:block;margin-bottom:4px;color:#0F4C3A}.doc img{width:100%;max-height:280px;object-fit:contain;display:block}
+@media(max-width:560px){th{width:auto}.docs{grid-template-columns:1fr}}
 @media print{.tb{display:none}body{padding:0}}</style></head><body>
 <div class="tb"><button class="b" onclick="window.close()">رجوع</button><button class="b" onclick="window.print()">طباعة / حفظ PDF</button></div>
 <div class="hd"><h1>تقرير العميل</h1><small>${esc(fmt(new Date()))}</small></div>
 <table>${trs}</table>
+${phu.length ? `<h2>الصور</h2><div class="docs">${phu.map(u => `<div class="doc"><img src="${u}"></div>`).join("")}</div>` : ""}
 ${have.length ? `<h2>المستندات</h2><div class="docs">${have.map(x => `<div class="doc"><b>${x.t}</b>${/\.pdf$/i.test(x.d.file_name) ? `<div>ملف PDF: ${esc(x.d.file_name)} — <a href="${x.u}" target="_blank">فتح الملف</a></div>` : `<img src="${x.u}">`}</div>`).join("")}</div>` : ""}
 </body></html>`;
       w.document.open(); w.document.write(html); w.document.close();
+      if (pr) setTimeout(() => { try { w.focus(); w.print() } catch (e) { } }, 1500);
     } catch (e) { w.close(); throw e }
   });
 }
@@ -289,10 +364,10 @@ ${have.length ? `<h2>المستندات</h2><div class="docs">${have.map(x => `<
 // ---------- الموظفون ----------
 async function employees() {
   const [st, cl] = await Promise.all([getStaff(), getClients()]);
-  $("#view").innerHTML = `<div class="bar"><h2 style="margin:0">الموظفون</h2><span class="sp"></span><button class="btn" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<div class="card emp" onclick="location.hash='#/employee/${e.id}'"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cl.filter(c => c.staff_id === e.id).length}</small><div class="act"><button class="btn o" style="width:100%">فتح صفحة الموظف</button></div></div>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
+  $("#view").innerHTML = `<div class="bar"><h2>الموظفون</h2><span class="sp"></span><button class="btn" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<a class="card tile" href="#/employee/${e.id}"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cl.filter(c => c.staff_id === e.id).length}</small><div class="act"><span class="btn o w">فتح صفحة الموظف</span></div></a>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
 }
 function addEmp() {
-  modal(`<h3>موظف جديد</h3><label>اسم الموظف</label><input id="e1" autocomplete="off"><br><br><button class="btn" id="sv">إضافة</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
+  modal(`<h3>موظف جديد</h3><label>اسم الموظف</label><input id="e1" autocomplete="off"><br><br><div class="bar"><button class="btn" id="sv">إضافة</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
   $("#sv").onclick = () => {
     const n = $("#e1").value.trim(); if (!n) return toast("اكتب اسم الموظف", 1);
     run(async () => {
@@ -305,8 +380,8 @@ async function empPage(id) {
   const [st, cl] = await Promise.all([getStaff(), getClients()]); const e = st.find(x => x.id === id);
   if (!e) { $("#view").innerHTML = '<div class="card">الموظف غير موجود</div>'; return }
   const mine = cl.filter(c => c.staff_id === id), n = s => mine.filter(c => c.status === s).length;
-  $("#view").innerHTML = `<a href="#/employees" style="color:var(--g)">← رجوع للموظفين</a><br><br>
-  <div class="card"><div class="bar"><h2 style="margin:0">${esc(e.full_name)}</h2><span class="sp"></span><button class="btn" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn o" onclick="exportXlsx(window._cur,'clients-employee')">تصدير Excel</button><button class="btn d" onclick="delEmp('${id}')">حذف الموظف</button></div>
+  $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a><button class="btn d sm" onclick="delEmp('${id}')">حذف الموظف</button></div>
+  <div class="card"><div class="bar"><h2>${esc(e.full_name)}</h2><span class="sp"></span><button class="btn" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn o" onclick="exportXlsx(window._cur,'clients-employee')">تصدير Excel</button></div>
   <div class="grid" style="margin:0"><div class="card stat" style="margin:0"><b>${mine.length}</b><span>إجمالي العملاء</span></div>${STATUS.map(s => `<div class="card stat" style="margin:0"><b style="color:${CLR[s]}">${n(s)}</b><span>${s}</span></div>`).join("")}</div></div>
   <div class="card"><h3>عملاء ${esc(e.full_name)}</h3><div class="bar"><input id="q" placeholder="بحث بالاسم / الهوية / الجوال" autocomplete="off"><select id="fs"><option value="">كل الحالات</option>${STATUS.map(s => `<option>${s}</option>`).join("")}</select></div><div id="ct"></div></div>`;
   const draw = () => { const q = $("#q").value.trim(), s = $("#fs").value; window._cur = mine.filter(c => (!q || [c.full_name, c.national_id, c.phone].some(v => (v || "").includes(q))) && (!s || c.status === s)); $("#ct").innerHTML = clientTable(window._cur) };
@@ -314,9 +389,9 @@ async function empPage(id) {
 }
 function delEmp(id) {
   const e = STAFF.find(x => x.id === id);
-  modal(`<h3>حذف الموظف</h3><p>هل تريد حذف الموظف «${esc(e.full_name)}»؟</p><button class="btn d" id="n1">متابعة</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
+  modal(`<h3>حذف الموظف</h3><p>هل تريد حذف الموظف «${esc(e.full_name)}»؟</p><div class="bar"><button class="btn d" id="n1">متابعة</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
   $("#n1").onclick = () => {
-    modal(`<h3 style="color:var(--r)">تنبيه: لا يمكن التراجع</h3><p>لا يمكنك التراجع بعد الحذف، وسيبقى عملاؤه بدون موظف. اضغط «تأكيد» لإتمام الحذف.</p><button class="btn d" id="n2">تأكيد</button> <button class="btn o" onclick="closeM()">إلغاء</button>`);
+    modal(`<h3 style="color:var(--r)">تنبيه: لا يمكن التراجع</h3><p>لا يمكنك التراجع بعد الحذف، وسيبقى عملاؤه بدون موظف. اضغط «تأكيد» لإتمام الحذف.</p><div class="bar"><button class="btn d" id="n2">تأكيد</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
     $("#n2").onclick = () => { closeM(); run(async () => {
       const { error } = await db.from("crm_staff").delete().eq("id", id); if (error) return toast(error.message, 1);
       await log("حذف موظف", e.full_name); toast("تم حذف الموظف"); location.hash = "#/employees";
@@ -328,7 +403,7 @@ function delEmp(id) {
 async function stats() {
   const [st, cl] = await Promise.all([getStaff(), getClients()]);
   const n = (list, s) => list.filter(c => c.status === s).length, tot = cl.length || 1;
-  $("#view").innerHTML = `<h2>الإحصائيات</h2><div class="grid">${[["إجمالي العملاء", cl.length], ["عدد الموظفين", st.length], ["العملاء المكتملون", n(cl, "مكتمل")], ["عملاء بدون موظف", cl.filter(c => !c.staff_id).length]].map(([a, b]) => `<div class="card stat"><b>${b}</b><span>${a}</span></div>`).join("")}</div>
+  $("#view").innerHTML = `<div class="bar"><h2>الإحصائيات</h2><span class="sp"></span>${PREV && tabOf(PREV) !== "stats" ? `<button class="btn o" onclick="goBack()">← العودة إلى مكاني السابق</button>` : ""}</div><div class="grid">${[["إجمالي العملاء", cl.length], ["عدد الموظفين", st.length], ["العملاء المكتملون", n(cl, "مكتمل")], ["عملاء بدون موظف", cl.filter(c => !c.staff_id).length]].map(([a, b]) => `<div class="card stat" style="margin:0"><b>${b}</b><span>${a}</span></div>`).join("")}</div>
   <div class="card"><h3>العملاء حسب الحالة</h3>${STATUS.map(s => `<div class="brow"><span>${s}</span><span class="tr"><span class="fl" style="display:block;width:${Math.round(n(cl, s) * 100 / tot)}%;background:${CLR[s]}"></span></span><b>${n(cl, s)}</b></div>`).join("")}</div>
   <div class="card"><h3>أداء الموظفين</h3><div class="tw"><table><tr><th>الموظف</th><th>العملاء</th>${STATUS.map(s => `<th>${s}</th>`).join("")}<th>نسبة الإنجاز</th></tr>${st.map(e => { const m = cl.filter(c => c.staff_id === e.id); return `<tr style="cursor:pointer" onclick="location.hash='#/employee/${e.id}'"><td><b>${esc(e.full_name)}</b></td><td>${m.length}</td>${STATUS.map(s => `<td>${n(m, s)}</td>`).join("")}<td>${m.length ? Math.round(n(m, "مكتمل") * 100 / m.length) : 0}%</td></tr>` }).join("") || '<tr><td colspan=8>لا يوجد موظفون</td></tr>'}</table></div></div>`;
 }
