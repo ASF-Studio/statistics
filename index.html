@@ -366,7 +366,30 @@ async function stats() {
   const n = (list, s) => list.filter(c => c.status === s).length, tot = cl.length || 1;
   $("#view").innerHTML = `<div class="bar"><h2>الإحصائيات</h2><span class="sp"></span></div><div class="grid">${[["إجمالي العملاء", cl.length], ["عدد الموظفين", st.length], ["العملاء المكتملون", n(cl, "مكتمل")], ["عملاء بدون موظف", cl.filter(c => !c.staff_id).length]].map(([a, b]) => `<div class="card stat" style="margin:0"><b>${b}</b><span>${a}</span></div>`).join("")}</div>
   <div class="card"><h3>العملاء حسب الحالة</h3>${STATUS.map(s => `<div class="brow"><span>${s}</span><span class="tr"><span class="fl" style="display:block;width:${Math.round(n(cl, s) * 100 / tot)}%;background:${CLR[s]}"></span></span><b>${n(cl, s)}</b></div>`).join("")}</div>
-  <div class="card"><h3>أداء الموظفين</h3><div class="tw"><table><tr><th>الموظف</th><th>العملاء</th>${STATUS.map(s => `<th>${s}</th>`).join("")}<th>نسبة الإنجاز</th></tr>${st.map(e => { const m = cl.filter(c => c.staff_id === e.id); return `<tr style="cursor:pointer" onclick="location.hash='#/employee/${e.id}'"><td><b>${esc(e.full_name)}</b></td><td>${m.length}</td>${STATUS.map(s => `<td>${n(m, s)}</td>`).join("")}<td>${m.length ? Math.round(n(m, "مكتمل") * 100 / m.length) : 0}%</td></tr>` }).join("") || '<tr><td colspan=8>لا يوجد موظفون</td></tr>'}</table></div></div>`;
+  <div class="card"><h3>أداء الموظفين</h3><div class="tw"><table><tr><th>الموظف</th><th>العملاء</th>${STATUS.map(s => `<th>${s}</th>`).join("")}<th>نسبة الإنجاز</th></tr>${st.map(e => { const m = cl.filter(c => c.staff_id === e.id); return `<tr style="cursor:pointer" onclick="location.hash='#/employee/${e.id}'"><td><b>${esc(e.full_name)}</b></td><td>${m.length}</td>${STATUS.map(s => `<td>${n(m, s)}</td>`).join("")}<td>${m.length ? Math.round(n(m, "مكتمل") * 100 / m.length) : 0}%</td></tr>` }).join("") || '<tr><td colspan=8>لا يوجد موظفون</td></tr>'}</table></div></div>
+  <div class="card"><h3 style="color:var(--r)">تصفير البيانات</h3><p><small>يحذف جميع الموظفين والعملاء والمستندات نهائياً ويرجع الموقع للصفر.</small></p><button class="btn d" onclick="askReset()">تصفير كل البيانات</button></div>`;
+}
+
+function askReset() {
+  modal(`<h3 style="color:var(--r)">تصفير كل البيانات</h3><p>سيتم حذف جميع الموظفين والعملاء والمستندات نهائياً. هل تريد المتابعة؟</p><div class="bar"><button class="btn d" id="r1">متابعة</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
+  $("#r1").onclick = () => {
+    modal(`<h3 style="color:var(--r)">تأكيد أخير: لا يمكن التراجع</h3><p>اكتب كلمة <b>تصفير</b> للتأكيد.</p><input id="r2" autocomplete="off"><br><br><div class="bar"><button class="btn d" id="r3">احذف كل شي</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
+    $("#r3").onclick = () => { if ($("#r2").value.trim() !== "تصفير") return toast("اكتب كلمة تصفير للتأكيد", 1); closeM(); resetAll() };
+  };
+}
+function resetAll() {
+  run(async () => {
+    const all = t => db.from(t).delete().not("id", "is", null).select("id");
+    const { data: dc } = await db.from("crm_client_documents").select("file_path");
+    const paths = (dc || []).map(x => x.file_path);
+    for (let i = 0; i < paths.length; i += 100) { try { await db.storage.from("crm-client-docs").remove(paths.slice(i, i + 100)) } catch (e) { } }
+    for (const t of ["crm_client_documents", "crm_clients", "crm_staff"]) { const r = await all(t); if (r.error) return toast(t + ": " + r.error.message, 1) }
+    try { await all("crm_activity_logs") } catch (e) { }
+    const left = await Promise.all(["crm_clients", "crm_staff"].map(t => db.from(t).select("id", { count: "exact", head: true })));
+    const n = left.reduce((a, r) => a + (r.count || 0), 0);
+    if (n) return toast(`بقي ${n} سجل لم يُحذف: تحقق من صلاحية الحذف (RLS)`, 1);
+    toast("تم تصفير كل البيانات"); location.hash = "#/home"; route();
+  });
 }
 
 boot();
