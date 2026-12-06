@@ -432,7 +432,7 @@ async function stats() {
 }
 
 // ---------- الاقتراحات ----------
-const SGK = "crm_my_sug", SGS = "crm_sug_seen", OKMSG = "تمت مراجعة الاقتراح وتمت الموافقة عليه، شكراً على تعاونك", NOMSG = "تمت مراجعة الاقتراح، شكراً على تعاونك";
+const SGK = "crm_my_sug", SGS = "crm_sug_seen", OKMSG = "تمت مراجعة الاقتراح وتمت الموافقة عليه، شكراً على تعاونك", NOMSG = "تمت مراجعة الاقتراح وتم رفضه، شكراً على تعاونك";
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "[]") } catch (e) { return [] } };
 const lsSet = (k, a) => { try { localStorage.setItem(k, JSON.stringify(a.slice(-100))) } catch (e) { } };
 async function sugImg(p) {
@@ -440,9 +440,9 @@ async function sugImg(p) {
   return data ? `<img src="${data.signedUrl}" alt="صورة مرفقة">` : "";
 }
 async function sugDecided(s) {
-  if (s.status === "موافق") return `<span class="tag">${OKMSG}</span>${await sugImg(s.image_path)}`;
-  if (s.status === "مرفوض") return `<span class="tag">${NOMSG}</span>`;
-  return "<small>قيد المراجعة</small>";
+  if (s.status === "جديد") return "<small>قيد المراجعة</small>";
+  const ok = s.status === "موافق";
+  return `<div><span class="tag" style="${ok ? "" : "background:#FBECEC;color:var(--r)"}">${ok ? OKMSG : NOMSG}</span></div>${s.reason ? `<div style="margin-top:6px"><b>${ok ? "سبب الموافقة" : "سبب الرفض"}:</b> ${esc(s.reason)}</div>` : ""}${s.decided_at ? `<small>تاريخ المراجعة: ${esc(fmt(s.decided_at))}</small>` : ""}${await sugImg(s.image_path)}`;
 }
 async function checkSug() {
   const ids = lsGet(SGK); if (!ids.length) return;
@@ -464,7 +464,7 @@ function openSug() {
 async function mySug() {
   const ids = lsGet(SGK); if (!ids.length || !$("#sl")) return;
   const { data, error } = await db.rpc("sug_mine", { p_ids: ids }); if (error || !$("#sl")) return;
-  const rows = await Promise.all((data || []).map(async s => `<div class="sgi"><small>${esc(fmt(s.created_at))}</small><div>${esc(s.body)}</div>${await sugDecided(s)}</div>`));
+  const rows = await Promise.all((data || []).map(async s => `<div class="sgi"><small>تاريخ الإرسال: ${esc(fmt(s.created_at))}</small><div style="margin:4px 0"><b>اقتراحك:</b> ${esc(s.body)}</div>${await sugDecided(s)}</div>`));
   if ($("#sl")) $("#sl").innerHTML = `<h3 style="margin-top:16px">اقتراحاتي</h3>` + rows.join("");
   lsSet(SGS, [...new Set([...lsGet(SGS), ...(data || []).filter(s => s.status !== "جديد").map(s => s.id)])]);
 }
@@ -479,24 +479,40 @@ function adminSug() {
 async function admList(code) {
   const { data, error } = await db.rpc("sug_admin_list", { p_code: code });
   if (error) return toast(/bad code/i.test(error.message) ? "الرمز غير صحيح" : error.message, 1);
-  ADM = code;
-  const rows = await Promise.all((data || []).map(async s => `<div class="sgi"><small>${esc(s.author || "بدون اسم")} • ${esc(fmt(s.created_at))}</small><div>${esc(s.body)}</div>${s.status === "جديد" ? `<div class="bar" style="margin:8px 0 0"><button class="btn sm" onclick="approveDlg('${s.id}')">موافقة</button><button class="btn d sm" onclick="decide('${s.id}','مرفوض')">رفض</button></div>` : `<span class="tag">${esc(s.status)}</span>${await sugImg(s.image_path)}`}</div>`));
-  modal(`<h3>كل الاقتراحات (${(data || []).length})</h3>${rows.join("") || '<div class="spin">لا توجد اقتراحات</div>'}<div class="bar"><button class="btn o" onclick="closeM()">إغلاق</button></div>`);
+  ADM = code; window._sg = data || [];
+  const del = id => `<button class="btn o sm" onclick="delSugAsk('${id}')">حذف</button>`;
+  const rows = await Promise.all(window._sg.map(async s => `<div class="sgi"><small>${esc(s.author || "بدون اسم")} • ${esc(fmt(s.created_at))}</small><div>${esc(s.body)}</div>${s.status === "جديد" ? `<div class="bar" style="margin:8px 0 0"><button class="btn sm" onclick="decideDlg('${s.id}','موافق')">موافقة</button><button class="btn d sm" onclick="decideDlg('${s.id}','مرفوض')">رفض</button>${del(s.id)}</div>` : `${await sugDecided(s)}<div class="bar" style="margin:8px 0 0">${del(s.id)}</div>`}</div>`));
+  modal(`<h3>كل الاقتراحات (${window._sg.length})</h3>${rows.join("") || '<div class="spin">لا توجد اقتراحات</div>'}<div class="bar"><button class="btn o" onclick="closeM()">إغلاق</button></div>`);
 }
-function approveDlg(id) {
-  modal(`<h3>الموافقة على الاقتراح</h3><label>إرفاق صورة (اختياري)</label><input id="si" type="file" accept="image/*"><div class="bar" style="margin-top:12px"><button class="btn" id="sy">تأكيد الموافقة</button><button class="btn o" id="sx">رجوع</button></div>`);
+function decideDlg(id, st) {
+  const ok = st === "موافق";
+  modal(`<h3>${ok ? "الموافقة على الاقتراح" : "رفض الاقتراح"}</h3><label>${ok ? "سبب الموافقة (اختياري)" : "سبب الرفض *"}</label><textarea id="sr" rows="3" maxlength="500"></textarea><label>إرفاق صورة (اختياري)</label><input id="si" type="file" accept="image/*"><div class="bar" style="margin-top:12px"><button class="btn ${ok ? "" : "d"}" id="sy">${ok ? "تأكيد الموافقة" : "تأكيد الرفض"}</button><button class="btn o" id="sx">رجوع</button></div>`);
   $("#sx").onclick = () => run(() => admList(ADM));
-  $("#sy").onclick = () => { const f = $("#si").files[0]; if (f && f.size > 5242880) return toast("الحد الأقصى للصورة 5MB", 1); run(() => decideDo(id, "موافق", f)) };
+  $("#sy").onclick = () => {
+    const r = $("#sr").value.trim(), f = $("#si").files[0];
+    if (!ok && !r) return toast("اكتب سبب الرفض", 1);
+    if (f && f.size > 5242880) return toast("الحد الأقصى للصورة 5MB", 1);
+    run(() => decideDo(id, st, f, r));
+  };
 }
-function decide(id, st) { run(() => decideDo(id, st)) }
-async function decideDo(id, st, file) {
+async function decideDo(id, st, file, reason) {
   let path = null;
   if (file) {
     path = `${id}/${Date.now()}${file.name.slice(file.name.lastIndexOf("."))}`;
     const up = await db.storage.from("crm-suggestion-images").upload(path, file); if (up.error) return toast(up.error.message, 1);
   }
-  const { error } = await db.rpc("sug_decide", { p_code: ADM, p_id: id, p_status: st, p_image: path }); if (error) return toast(error.message, 1);
+  const { error } = await db.rpc("sug_decide", { p_code: ADM, p_id: id, p_status: st, p_reason: reason || null, p_image: path }); if (error) return toast(error.message, 1);
   log("مراجعة اقتراح", st); toast("تم الحفظ"); await admList(ADM);
+}
+function delSugAsk(id) {
+  modal(`<h3>حذف الاقتراح</h3><p>هل تريد حذف هذا الاقتراح نهائياً؟ سيختفي أيضاً من عند صاحبه.</p><div class="bar"><button class="btn d" id="sd">نعم، احذف</button><button class="btn o" id="sn">رجوع</button></div>`);
+  $("#sn").onclick = () => run(() => admList(ADM));
+  $("#sd").onclick = () => run(async () => {
+    const s = (window._sg || []).find(x => x.id === id);
+    if (s && s.image_path) { try { await db.storage.from("crm-suggestion-images").remove([s.image_path]) } catch (e) { } }
+    const { error } = await db.rpc("sug_delete", { p_code: ADM, p_id: id }); if (error) return toast(error.message, 1);
+    log("حذف اقتراح", id); toast("تم الحذف"); await admList(ADM);
+  });
 }
 
 boot();
