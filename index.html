@@ -109,7 +109,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const norm = s => String(s ?? "").toLowerCase().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
 const STATUS = ["جديد", "قيد المعالجة", "بانتظار المستندات", "مكتمل", "مرفوض"];
 const CLR = { "جديد": "#3E7C67", "قيد المعالجة": "#8FB3A5", "بانتظار المستندات": "#C5D8CF", "مكتمل": "#0F4C3A", "مرفوض": "#A32020" };
-const DOCS = ["تعريف بالراتب", "مدد وأجور", "مستندات أخرى"], DOCL = { "مستندات أخرى": "مُلم" };
+const DOCS = ["تعريف بالراتب", "مدد وأجور", "مستندات أخرى", "مستندات أخرى (2)"], DOCL = { "مستندات أخرى": "مُلم", "مستندات أخرى (2)": "مستندات أخرى" };
 let ME = null, STAFF = [], STAFF_OK = false, LAST = {}, SCR = {}, _rs = 0, FILT = { id: null, q: "", s: "" }, _ft = 0, KD = null, LT = 0;
 const fmt = d => d ? new Date(d).toLocaleString("ar-SA") : "";
 const load = () => '<div class="spin">جارٍ التحميل…</div>';
