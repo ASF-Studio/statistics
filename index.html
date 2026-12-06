@@ -109,7 +109,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const norm = s => String(s ?? "").toLowerCase().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
 const STATUS = ["جديد", "قيد المعالجة", "بانتظار المستندات", "مكتمل", "مرفوض"];
 const CLR = { "جديد": "#3E7C67", "قيد المعالجة": "#8FB3A5", "بانتظار المستندات": "#C5D8CF", "مكتمل": "#0F4C3A", "مرفوض": "#A32020" };
-const DOCS = ["ملف العميل", "تعريف بالراتب", "مدد وأجور", "مستندات أخرى"];
+const DOCS = ["ملف العميل", "تعريف بالراتب", "مدد وأجور", "مستندات أخرى"], DOCL = { "مستندات أخرى": "مُلم" };
 let ME = null, STAFF = [], STAFF_OK = false, LAST = {}, SCR = {}, _rs = 0, FILT = { id: null, q: "", s: "" }, _ft = 0, KD = null, LT = 0;
 const fmt = d => d ? new Date(d).toLocaleString("ar-SA") : "";
 const load = () => '<div class="spin">جارٍ التحميل…</div>';
@@ -335,7 +335,7 @@ async function profile(id) {
   <div class="bar"><h2>${esc(c.full_name)} <span class="tag">${esc(c.status)}</span></h2></div>
   <div class="bar noprint"><button class="btn" onclick="window.print()">طباعة التقرير</button><button class="btn o" onclick="exportXlsx([findC('${c.id}')],'client')">تصدير Excel</button></div>
   <div class="grid">${row("رقم الهوية", c.national_id)}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("الوسيط", srcList(c.source).join("، "))}${row("تاريخ الإضافة", fmt(c.created_at))}</div>${c.status === "مرفوض" ? `<div class="why"><b>سبب الرفض:</b> ${esc(c.reject_reason) || "—"}</div>` : ""}${c.notes ? `<p><b>ملاحظات:</b> ${esc(c.notes)}</p>` : ""}</div>
-  <h3>مستندات العميل</h3><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card" style="margin:0"><h3>${t}</h3><div id="pv${i}">${d ? "…" : '<small>لا يوجد ملف</small>'}</div>${d ? `<div class="pdfn">${esc(d.file_name)}</div><small>${fmt(d.uploaded_at)}</small>` : ""}<div class="bar noprint" style="margin:8px 0 0"><label class="btn" style="margin:0">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}',${i},this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('crm-client-docs','${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
+  <h3>مستندات العميل</h3><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card" style="margin:0"><h3>${DOCL[t] || t}</h3><div id="pv${i}">${d ? "…" : '<small>لا يوجد ملف</small>'}</div>${d ? `<div class="pdfn">${esc(d.file_name)}</div><small>${fmt(d.uploaded_at)}</small>` : ""}<div class="bar noprint" style="margin:8px 0 0"><label class="btn" style="margin:0">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}',${i},this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('crm-client-docs','${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
   const found = DOCS.map((t, i) => [i, ds.find(x => x.doc_type === t)]).filter(x => x[1]);
   if (!found.length) return;
   const { data: urls } = await db.storage.from("crm-client-docs").createSignedUrls(found.map(x => x[1].file_path), 600);
