@@ -377,6 +377,21 @@ function addEmp() {
   };
   $("#sv").onclick = save; $("#e1").onkeydown = e => { if (e.key === "Enter") save() };
 }
+function editEmp(id) {
+  const e = STAFF.find(x => x.id === id); if (!e) return;
+  modal(`<h3>تعديل الموظف</h3><label>اسم الموظف</label><input id="e1" autocomplete="off" value="${esc(e.full_name)}"><br><br><div class="bar"><button class="btn" id="sv">حفظ</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
+  $("#e1").focus(); $("#e1").select();
+  const save = () => {
+    const n = $("#e1").value.trim(); if (!n) return toast("اكتب اسم الموظف", 1);
+    if (n === e.full_name) return closeM();
+    run(async () => {
+      const { data, error } = await db.from("crm_staff").update({ full_name: n }).eq("id", id).select("id"); if (error) return toast(error.message, 1);
+      if (!data || !data.length) return toast("تعذر التعديل: تحقق من صلاحية التعديل (RLS)", 1);
+      log("تعديل موظف", `${e.full_name} ← ${n}`); STAFF_OK = false; toast("تم الحفظ"); closeM(); _rs = window.scrollY; route();
+    });
+  };
+  $("#sv").onclick = save; $("#e1").onkeydown = ev => { if (ev.key === "Enter") save() };
+}
 function updList() {
   const q = norm(FILT.q.trim()), mine = window._cur || [];
   const out = mine.filter(c => (!FILT.s || c.status === FILT.s) && (!q || [c.full_name, c.national_id, c.phone, srcList(c.source).join(" ")].some(v => norm(v).includes(q))));
@@ -392,7 +407,7 @@ async function empPage(id) {
   if (FILT.id !== id) FILT = { id, q: "", s: "" };
   const n = s => mine.filter(c => c.status === s).length;
   window._cur = mine;
-  $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a><button class="btn d sm" onclick="delEmp('${id}')">حذف الموظف</button></div>
+  $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a><span style="display:flex;gap:6px"><button class="btn o sm" title="تعديل الموظف" aria-label="تعديل الموظف" onclick="editEmp('${id}')">✏️</button><button class="btn d sm" onclick="delEmp('${id}')">حذف الموظف</button></span></div>
   <div class="card"><div class="bar"><h2>${esc(e.full_name)}</h2><span class="sp"></span><button class="btn" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn o" onclick="exportXlsx(window._cur,'clients-employee')">تصدير Excel</button></div>
   <div class="grid" style="margin:0"><div class="card stat" style="margin:0"><b>${mine.length}</b><span>إجمالي العملاء</span></div>${STATUS.map(s => `<button type="button" class="card stat" data-s="${s}" style="margin:0" onclick="setS('${s}')" title="تصفية حسب الحالة"><b style="color:${CLR[s]}">${n(s)}</b><span>${s}</span></button>`).join("")}</div></div>
   <div class="card"><div class="fbar noprint"><div class="q"><input id="fq" type="search" inputmode="search" placeholder="بحث بالاسم أو الهوية أو الجوال أو الوسيط" aria-label="بحث" autocomplete="off" value="${esc(FILT.q)}"></div><select id="fs" aria-label="تصفية الحالة"><option value="">كل الحالات</option>${STATUS.map(s => `<option ${s === FILT.s ? "selected" : ""}>${s}</option>`).join("")}</select><small id="cnt"></small></div><div id="cl"></div></div>`;
