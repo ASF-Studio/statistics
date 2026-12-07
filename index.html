@@ -255,7 +255,7 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
 
 // ---------- العملاء ----------
 function clientTable(list) {
-  return list.map(c => { const sr = srcList(c.source).join("، "); return `<div class="cl"><div class="cm"><a class="cn" href="#/client/${c.id}">${esc(c.full_name)}</a><div class="kvs"><span class="kv"><b>${c.national_id ? esc(c.national_id) : "—"}</b><i>رقم الهوية</i></span><span class="kv"><b>${esc(c.phone) || "—"}</b><i>الجوال</i></span></div>${sr ? `<small>الوسيط: ${esc(sr)}</small>` : ""}${c.status === "مرفوض" && c.reject_reason ? `<span class="rs">السبب: ${esc(c.reject_reason)}</span>` : ""}</div><div class="cs"><select aria-label="حالة العميل" data-prev="${esc(c.status)}" onchange="statusChange('${c.id}',this)">${STATUS.map(x => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select></div><div class="ca"><a class="btn" href="#/client/${c.id}">ملف العميل</a><button class="btn o" onclick="editClient('${c.id}')">تعديل</button><button class="btn d" onclick="delClient('${c.id}')">حذف</button></div></div>` }).join("");
+  return list.map(c => { const sr = srcList(c.source).join("، "); return `<div class="cl"><div class="cm"><a class="cn" href="#/client/${c.id}">${esc(c.full_name)}</a><div class="kvs"><span class="kv"><b>${c.national_id ? esc(c.national_id) : "—"}</b><i>رقم الهوية</i></span><span class="kv"><b>${esc(c.phone) || "—"}</b><i>الجوال</i></span></div>${sr ? `<small>الوسيط: ${esc(sr)}</small>` : ""}${c.status === "مرفوض" && c.reject_reason ? `<span class="rs">السبب: ${esc(c.reject_reason)}</span>` : ""}</div><div class="cs"><select aria-label="حالة العميل" data-prev="${esc(c.status)}" onchange="statusChange('${c.id}',this)">${STATUS.map(x => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select></div><div class="ca"><a class="btn" href="#/client/${c.id}">ملف العميل</a><button class="btn o" onclick="editClient('${c.id}')">تعديل</button><button class="btn o" onclick="transferClient('${c.id}')">نقل موظف</button><button class="btn d" onclick="delClient('${c.id}')">حذف</button></div></div>` }).join("");
 }
 function statusChange(id, el) {
   const st = el.value, prev = el.dataset.prev;
@@ -391,6 +391,29 @@ function editEmp(id) {
     });
   };
   $("#sv").onclick = save; $("#e1").onkeydown = ev => { if (ev.key === "Enter") save() };
+}
+function transferClient(cid) {
+  run(async () => {
+    const st = await getStaff(), c = (window._cur || []).find(x => x.id === cid) || findC(cid);
+    if (!c || !c.id) return toast("العميل غير موجود", 1);
+    const cur = st.find(x => x.id === c.staff_id), others = st.filter(x => x.id !== c.staff_id);
+    if (!others.length) return toast("لا يوجد موظف آخر للنقل إليه", 1);
+    modal(`<h3>نقل موظف</h3><p>العميل: <b>${esc(c.full_name)}</b><br><small>الموظف الحالي: ${cur ? esc(cur.full_name) : "—"}</small></p><label>نقل العميل إلى الموظف *</label><select id="t1" aria-label="الموظف الجديد"><option value="">— اختر الموظف الجديد —</option>${others.map(x => `<option value="${x.id}">${esc(x.full_name)}</option>`).join("")}</select><label>ملاحظة النقل (اختياري)</label><textarea id="t2" rows="2"></textarea><br><br><div class="bar"><button class="btn" id="sv" disabled>تأكيد النقل</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
+    $("#t1").onchange = ev => { $("#sv").disabled = !ev.target.value || ev.target.value === c.staff_id };
+    $("#sv").onclick = () => {
+      const to = $("#t1").value, note = $("#t2").value.trim();
+      if (!to) return toast("اختر الموظف الجديد", 1);
+      if (to === c.staff_id) return toast("الموظف المختار هو نفس الموظف الحالي", 1);
+      const t = st.find(x => x.id === to), b = $("#sv");
+      b.disabled = true; b.textContent = "جارٍ النقل…";
+      run(async () => {
+        const { data, error } = await db.from("crm_clients").update({ staff_id: to }).eq("id", cid).select("id");
+        if (error || !data || !data.length) { b.disabled = false; b.textContent = "تأكيد النقل"; return toast(error ? "تعذر النقل: " + error.message : "تعذر النقل: تحقق من صلاحية التعديل (RLS)", 1) }
+        log("نقل عميل", `${c.full_name}: ${cur ? cur.full_name : "—"} ← ${t.full_name}${note ? " — " + note : ""}`);
+        toast(`تم نقل العميل «${c.full_name}» إلى «${t.full_name}» بنجاح`); closeM(); _rs = window.scrollY; route();
+      });
+    };
+  });
 }
 function updList() {
   const q = norm(FILT.q.trim()), mine = window._cur || [];
