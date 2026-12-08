@@ -113,7 +113,7 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
     </div>
     <h2 id="noticeTitle">تنويه قبل المتابعة</h2>
     <p>هذه بوابة الموظفين الرسمية وهي جهة مستقلة، وليست حكومية ولا تابعة لأي شركة، وسيتم طلب السماح منك قبل الوصول إلى الصور والملفات.</p>
-    <button type="button" class="btn w" id="btnUnderstand" onclick="ackNotice()">فهمت</button>
+    <button type="button" class="btn w" id="btnUnderstand">فهمت</button>
   </div>
 </div>
 
@@ -132,10 +132,10 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
       <li>أفهم أنني أدخل إلى منصة غير حكومية ولا تتبع لأي شركة، وأتعامل معها من طرف جهة مستقلة.</li>
     </ul>
     <label class="chkRow" for="agreeTerms">
-      <input type="checkbox" id="agreeTerms" onchange="updateGates()">
+      <input type="checkbox" id="agreeTerms">
       <span>أوافق على استخدام الموقع وأقر بفهمي أنه غير حكومي وغير تابع لأي شركة ومن طرف جهة مستقلة.</span>
     </label>
-    <button type="button" class="btn w" id="btnToEligibility" onclick="openEligibility()" disabled>التالي</button>
+    <button type="button" class="btn w" id="btnToEligibility" disabled>التالي</button>
   </div>
 </div>
 
@@ -154,53 +154,63 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
       <li>أفهم أن جميع السجلات هنا وهمية وغير حقيقية، وأن الموقع لا يطلب منك وضع أي معلومة شخصية.</li>
     </ul>
     <label class="chkRow" for="agreeAge">
-      <input type="checkbox" id="agreeAge" onchange="updateGates()">
+      <input type="checkbox" id="agreeAge">
       <span>أؤكد أن عمري فوق 21 سنة.</span>
     </label>
     <label class="chkRow" for="agreeMock">
-      <input type="checkbox" id="agreeMock" onchange="updateGates()">
+      <input type="checkbox" id="agreeMock">
       <span>أفهم أن جميع السجلات وهمية وغير حقيقية وأن الموقع لا يطلب مني وضع أي معلومة.</span>
     </label>
-    <button type="button" class="btn w" id="btnFinishGates" onclick="finishGates()" disabled>موافق ومتابعة</button>
+    <button type="button" class="btn w" id="btnFinishGates" disabled>موافق ومتابعة</button>
   </div>
 </div>
 
 <div id="lock"><div><h1>تم حظرك مؤقتاً</h1><p>تجاوزت عدد المحاولات المسموحة للرقم الموحد</p><p>الوقت المتبقي للمحاولة من جديد</p><div id="lk">00:00</div></div></div>
 <div id="login"><div class="card" id="lbox"></div></div>
 <div id="app">
-<header><span class="brand" id="brand">بوابة الموظفين</span><span class="sp"></span><button class="btn o sm" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
-<main id="view">
-  <div class="permBanner" id="permBanner">
-    <p>طلب سماح: هل تسمح بالوصول إلى الصور والملفات المرفقة في بوابة الموظفين؟</p>
-    <div class="permActions">
-      <button type="button" class="btn sm" onclick="setMediaPermission(true)">سماح</button>
-      <button type="button" class="btn o sm" onclick="setMediaPermission(false)">لاحقاً</button>
-    </div>
-  </div>
-</main></div>
+<header><span class="brand" id="brand">بوابة الموظفين</span><span class="sp"></span><button type="button" class="btn o sm" id="btnLogout">خروج</button><nav id="nav"></nav></header>
+<main id="view"></main></div>
 
 <script>
 const PORTAL_NAME = "بوابة الموظفين";
 const setNet = () => document.body.classList.toggle("offline", !navigator.onLine);
 window.addEventListener("offline", setNet);
-window.addEventListener("online", () => { setNet(); toast("عاد الاتصال بالإنترنت") });
+window.addEventListener("online", () => { setNet(); toast("عاد الاتصال بالإنترنت"); });
 setNet();
+
 const SUPABASE_URL = "https://cursiwpgzaisednzpjsi.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
 const FN = SUPABASE_URL + "/functions/v1/smooth-endpoint";
 let db = null;
+
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
 const norm = s => String(s ?? "").toLowerCase().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
 const STATUS = ["جديد", "قيد المعالجة", "بانتظار المستندات", "مكتمل", "مرفوض"];
 const CLR = { "جديد": "#3E7C67", "قيد المعالجة": "#8FB3A5", "بانتظار المستندات": "#C5D8CF", "مكتمل": "#0F4C3A", "مرفوض": "#A32020" };
 const DOCS = ["تعريف بالراتب", "مدد وأجور", "مستندات أخرى", "مستندات أخرى (2)"], DOCL = { "مستندات أخرى": "مُلم", "مستندات أخرى (2)": "مستندات أخرى" };
-let ME = null, STAFF = [], STAFF_OK = false, LAST = {}, SCR = {}, _rs = 0, FILT = { id: null, q: "", s: "" }, _ft = 0, KD = null, LT = 0, MEDIA_ALLOWED = false, TERMS_ACCEPTED = false, ELIGIBILITY_ACCEPTED = false;
+
+let ME = null, STAFF = [], STAFF_OK = false, LAST = {}, SCR = {}, _rs = 0, FILT = { id: null, q: "", s: "" }, _ft = 0, KD = null, LT = 0;
+let MEDIA_ALLOWED = false, TERMS_ACCEPTED = false, ELIGIBILITY_ACCEPTED = false, TAB = "home";
+
+const MOCK_RECORDS = [
+  { id: "1001", name: "سجل تجريبي 1", status: "جديد", date: "2026-12-01", note: "بيانات وهمية للعرض فقط" },
+  { id: "1002", name: "سجل تجريبي 2", status: "قيد المعالجة", date: "2026-12-03", note: "بيانات وهمية للعرض فقط" },
+  { id: "1003", name: "سجل تجريبي 3", status: "بانتظار المستندات", date: "2026-12-05", note: "بيانات وهمية للعرض فقط" },
+  { id: "1004", name: "سجل تجريبي 4", status: "مكتمل", date: "2026-12-07", note: "بيانات وهمية للعرض فقط" }
+];
+
 const fmt = d => d ? new Date(d).toLocaleString("ar-SA") : "";
 const load = () => '<div class="spin">جارٍ التحميل…</div>';
 const srcList = v => String(v || "").split("|").map(x => x.trim()).filter(Boolean);
 const findC = id => (window._all || []).find(x => x.id === id) || {};
-function toast(m, err) { const d = document.createElement("div"); d.textContent = m; if (err) d.className = "e"; $("#toast").append(d); setTimeout(() => d.remove(), 3500) }
+function toast(m, err) {
+  const d = document.createElement("div");
+  d.textContent = m;
+  if (err) d.className = "e";
+  $("#toast").append(d);
+  setTimeout(() => d.remove(), 3500);
+}
 
 function initDb() {
   try {
@@ -211,16 +221,163 @@ function initDb() {
   return db;
 }
 
-function ackNotice() {
-  $("#noticeGate").classList.add("hidden");
-  $("#consentGate").classList.remove("hidden");
+function renderLogin() {
+  const box = $("#lbox");
+  if (!box) return;
+  box.innerHTML = `
+    <div style="text-align:center;margin-bottom:14px">
+      <div class="mono" style="width:48px;height:48px;margin:0 auto 8px">ب</div>
+      <h2>${esc(PORTAL_NAME)}</h2>
+      <small>جهة مستقلة غير حكومية — جميع السجلات وهمية ولا نطلب أي معلومة شخصية</small>
+    </div>
+    <label for="codeInp">رمز الدخول التجريبي (اختياري)</label>
+    <input id="codeInp" type="text" placeholder="اتركه فارغاً أو أدخل أي رمز تجريبي">
+    <div style="margin-top:14px">
+      <button type="button" class="btn w" id="btnDoLogin">دخول البوابة</button>
+    </div>
+  `;
+  $("#btnDoLogin").addEventListener("click", () => {
+    const code = ($("#codeInp").value || "").trim() || "مستخدم تجريبي";
+    ME = { name: code };
+    window._all = [...MOCK_RECORDS];
+    $("#login").style.display = "none";
+    $("#app").style.display = "block";
+    renderNav();
+    renderView();
+    toast("تم الدخول إلى بوابة الموظفين");
+  });
 }
 
-function openEligibility() {
-  if (!$("#agreeTerms").checked) return;
-  TERMS_ACCEPTED = true;
-  $("#consentGate").classList.add("hidden");
-  $("#eligibilityGate").classList.remove("hidden");
+function renderNav() {
+  const nav = $("#nav");
+  if (!nav) return;
+  const tabs = [
+    { id: "home", label: "الرئيسية" },
+    { id: "records", label: "السجلات الوهمية" },
+    { id: "stats", label: "الإحصائيات" }
+  ];
+  nav.innerHTML = tabs.map(t => `<button type="button" class="${TAB === t.id ? "on" : ""}" data-tab="${t.id}">${t.label}</button>`).join("");
+  nav.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      TAB = btn.dataset.tab;
+      renderNav();
+      renderView();
+    });
+  });
+}
+
+function renderPermBanner() {
+  if (MEDIA_ALLOWED) return "";
+  return `
+    <div class="permBanner show" id="permBanner">
+      <p>طلب سماح: هل تسمح بالوصول إلى الصور والملفات المرفقة في بوابة الموظفين؟</p>
+      <div class="permActions">
+        <button type="button" class="btn sm" id="btnAllowMedia">سماح</button>
+        <button type="button" class="btn o sm" id="btnLaterMedia">لاحقاً</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderView() {
+  const view = $("#view");
+  if (!view) return;
+  const rows = window._all || MOCK_RECORDS;
+
+  if (TAB === "home") {
+    view.innerHTML = `
+      ${renderPermBanner()}
+      <div class="card hero">
+        <h2>مرحباً بك في ${esc(PORTAL_NAME)}</h2>
+        <p>منصة مستقلة غير حكومية وغير تابعة لأي شركة — جميع السجلات المعروضة وهمية ولا يُطلب منك إدخال أي بيانات شخصية.</p>
+      </div>
+      <div class="grid">
+        <button type="button" class="card stat" data-go="records"><b>${rows.length}</b><span>إجمالي السجلات الوهمية</span></button>
+        <button type="button" class="card stat" data-go="records"><b>${rows.filter(r => r.status === "مكتمل").length}</b><span>مكتمل</span></button>
+        <button type="button" class="card stat" data-go="records"><b>${rows.filter(r => r.status === "قيد المعالجة").length}</b><span>قيد المعالجة</span></button>
+        <button type="button" class="card stat" data-go="stats"><b>100%</b><span>بيانات تجريبية</span></button>
+      </div>
+      <div class="cards">
+        <div class="card tile" data-go="records">
+          <div class="n">استعراض السجلات الوهمية</div>
+          <small>عرض وتصفية السجلات التجريبية</small>
+          <div class="act"><span class="tag">فتح القسم</span></div>
+        </div>
+        <div class="card tile" data-go="stats">
+          <div class="n">ملخص الحالات</div>
+          <small>عرض توزيع الحالات التجريبية</small>
+          <div class="act"><span class="tag">عرض الملخص</span></div>
+        </div>
+      </div>
+    `;
+  } else if (TAB === "records") {
+    const q = norm(FILT.q);
+    const filtered = rows.filter(r => (!FILT.s || r.status === FILT.s) && (!q || norm(r.name + " " + r.id + " " + r.note).includes(q)));
+    view.innerHTML = `
+      ${renderPermBanner()}
+      <div class="card">
+        <div class="top">
+          <h2>السجلات الوهمية</h2>
+          <button type="button" class="btn sm" id="btnAddMock">+ إضافة سجل تجريبي</button>
+        </div>
+        <div class="fbar">
+          <div class="q"><input id="qInp" type="search" value="${esc(FILT.q)}" placeholder="بحث في السجلات الوهمية…"></div>
+          <select id="sSel">
+            <option value="">كل الحالات</option>
+            ${STATUS.map(st => `<option value="${st}" ${FILT.s === st ? "selected" : ""}>${st}</option>`).join("")}
+          </select>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>الرقم</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th><th>ملاحظة</th></tr></thead>
+            <tbody>
+              ${filtered.map(r => `<tr class="rw"><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td><span class="tag">${esc(r.status)}</span></td><td>${esc(r.date)}</td><td>${esc(r.note)}</td></tr>`).join("") || '<tr><td colspan="5" style="text-align:center">لا توجد نتائج مطابقة</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    $("#qInp").addEventListener("input", e => { FILT.q = e.target.value; renderView(); });
+    $("#sSel").addEventListener("change", e => { FILT.s = e.target.value; renderView(); });
+    $("#btnAddMock").addEventListener("click", () => {
+      const n = rows.length + 1;
+      rows.unshift({ id: String(1000 + n), name: "سجل تجريبي " + n, status: "جديد", date: "2026-12-08", note: "بيانات وهمية للعرض فقط" });
+      renderView();
+      toast("تمت إضافة سجل وهمي");
+    });
+  } else if (TAB === "stats") {
+    view.innerHTML = `
+      ${renderPermBanner()}
+      <div class="card">
+        <h2>توزيع الحالات (بيانات وهمية)</h2>
+        ${STATUS.map(st => {
+          const c = rows.filter(r => r.status === st).length;
+          const pct = rows.length ? Math.round((c / rows.length) * 100) : 0;
+          return `<div class="brow"><span>${st}</span><div class="tr"><div class="fl" style="width:${pct}%;background:${CLR[st]}"></div></div><b>${c}</b></div>`;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  view.querySelectorAll("[data-go]").forEach(el => {
+    el.addEventListener("click", () => {
+      TAB = el.dataset.go;
+      renderNav();
+      renderView();
+    });
+  });
+
+  const allowBtn = $("#btnAllowMedia");
+  const laterBtn = $("#btnLaterMedia");
+  if (allowBtn) allowBtn.addEventListener("click", () => setMediaPermission(true));
+  if (laterBtn) laterBtn.addEventListener("click", () => setMediaPermission(false));
+}
+
+function setMediaPermission(allowed) {
+  MEDIA_ALLOWED = Boolean(allowed);
+  const b = $("#permBanner");
+  if (b) b.remove();
+  toast(MEDIA_ALLOWED ? "تم منح السماح للصور والملفات" : "تم تأجيل السماح للصور والملفات", !MEDIA_ALLOWED);
 }
 
 function updateGates() {
@@ -234,26 +391,45 @@ function updateGates() {
   if (b2) b2.disabled = !(a && a.checked && m && m.checked);
 }
 
-function finishGates() {
-  if (!$("#agreeAge").checked || !$("#agreeMock").checked) return;
-  ELIGIBILITY_ACCEPTED = true;
-  $("#eligibilityGate").classList.add("hidden");
-  if (!ME && $("#login")) $("#login").style.display = "block";
-  if (!MEDIA_ALLOWED && $("#permBanner")) $("#permBanner").classList.add("show");
-}
-
-function setMediaPermission(allowed) {
-  MEDIA_ALLOWED = Boolean(allowed);
-  if ($("#permBanner")) $("#permBanner").classList.remove("show");
-  toast(MEDIA_ALLOWED ? "تم منح السماح للصور والملفات" : "يمكنك منح السماح للصور والملفات في أي وقت", !MEDIA_ALLOWED);
+function askLogout() {
+  ME = null;
+  TAB = "home";
+  $("#app").style.display = "none";
+  renderLogin();
+  $("#login").style.display = "block";
+  toast("تم تسجيل الخروج");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   initDb();
+  renderLogin();
   updateGates();
+
+  $("#btnUnderstand").addEventListener("click", () => {
+    $("#noticeGate").classList.add("hidden");
+    $("#consentGate").classList.remove("hidden");
+  });
+
+  $("#agreeTerms").addEventListener("change", updateGates);
+  $("#btnToEligibility").addEventListener("click", () => {
+    if (!$("#agreeTerms").checked) return;
+    TERMS_ACCEPTED = true;
+    $("#consentGate").classList.add("hidden");
+    $("#eligibilityGate").classList.remove("hidden");
+  });
+
+  $("#agreeAge").addEventListener("change", updateGates);
+  $("#agreeMock").addEventListener("change", updateGates);
+  $("#btnFinishGates").addEventListener("click", () => {
+    if (!$("#agreeAge").checked || !$("#agreeMock").checked) return;
+    ELIGIBILITY_ACCEPTED = true;
+    $("#eligibilityGate").classList.add("hidden");
+    $("#login").style.display = "block";
+  });
+
+  $("#btnLogout").addEventListener("click", askLogout);
 });
-window.addEventListener("load", () => {
-  initDb();
-});
+
+window.addEventListener("load", initDb);
 </script>
 </body></html>
