@@ -33,7 +33,7 @@ header .brand{font-weight:700;color:var(--g);font-size:18px;display:flex;align-i
 main{max-width:1200px;margin:0 auto;padding:var(--sp)}
 #login{max-width:380px;margin:8vh auto;padding:0 14px;display:none}#app{display:none}
 .gateOverlay{position:fixed;inset:0;background:rgba(15,76,58,.14);z-index:350;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
-.gateOverlay.hidden{display:none}
+.gateOverlay.hidden{display:none !important}
 .noticeBox{background:#fff;border:1px solid var(--b);border-top:4px solid var(--g);border-radius:14px;max-width:460px;width:100%;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.18);text-align:center}
 .noticeIcon{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center}
 .noticeBox h2{margin-bottom:8px;font-size:20px}
@@ -113,7 +113,7 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
     </div>
     <h2 id="noticeTitle">تنويه قبل المتابعة</h2>
     <p>هذه بوابة الموظفين الرسمية وهي جهة مستقلة، وليست حكومية ولا تابعة لأي شركة، وسيتم طلب السماح منك قبل الوصول إلى الصور والملفات.</p>
-    <button type="button" class="btn w" id="btnUnderstand">فهمت</button>
+    <button type="button" class="btn w" id="btnUnderstand" onclick="goToConsentGate()">فهمت</button>
   </div>
 </div>
 
@@ -132,10 +132,10 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
       <li>أفهم أنني أدخل إلى منصة غير حكومية ولا تتبع لأي شركة، وأتعامل معها من طرف جهة مستقلة.</li>
     </ul>
     <label class="chkRow" for="agreeTerms">
-      <input type="checkbox" id="agreeTerms">
+      <input type="checkbox" id="agreeTerms" onchange="updateGates()">
       <span>أوافق على استخدام الموقع وأقر بفهمي أنه غير حكومي وغير تابع لأي شركة ومن طرف جهة مستقلة.</span>
     </label>
-    <button type="button" class="btn w" id="btnToEligibility" disabled>التالي</button>
+    <button type="button" class="btn w" id="btnToEligibility" onclick="openEligibility()" disabled>التالي</button>
   </div>
 </div>
 
@@ -154,21 +154,21 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
       <li>أفهم أن جميع السجلات هنا وهمية وغير حقيقية، وأن الموقع لا يطلب منك وضع أي معلومة شخصية.</li>
     </ul>
     <label class="chkRow" for="agreeAge">
-      <input type="checkbox" id="agreeAge">
+      <input type="checkbox" id="agreeAge" onchange="updateGates()">
       <span>أؤكد أن عمري فوق 21 سنة.</span>
     </label>
     <label class="chkRow" for="agreeMock">
-      <input type="checkbox" id="agreeMock">
+      <input type="checkbox" id="agreeMock" onchange="updateGates()">
       <span>أفهم أن جميع السجلات وهمية وغير حقيقية وأن الموقع لا يطلب مني وضع أي معلومة.</span>
     </label>
-    <button type="button" class="btn w" id="btnFinishGates" disabled>موافق ومتابعة</button>
+    <button type="button" class="btn w" id="btnFinishGates" onclick="finishGates()" disabled>موافق ومتابعة</button>
   </div>
 </div>
 
 <div id="lock"><div><h1>تم حظرك مؤقتاً</h1><p>تجاوزت عدد المحاولات المسموحة للرقم الموحد</p><p>الوقت المتبقي للمحاولة من جديد</p><div id="lk">00:00</div></div></div>
 <div id="login"><div class="card" id="lbox"></div></div>
 <div id="app">
-<header><span class="brand" id="brand">بوابة الموظفين</span><span class="sp"></span><button type="button" class="btn o sm" id="btnLogout">خروج</button><nav id="nav"></nav></header>
+<header><span class="brand" id="brand">بوابة الموظفين</span><span class="sp"></span><button type="button" class="btn o sm" id="btnLogout" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
 <main id="view"></main></div>
 
 <script>
@@ -208,7 +208,8 @@ function toast(m, err) {
   const d = document.createElement("div");
   d.textContent = m;
   if (err) d.className = "e";
-  $("#toast").append(d);
+  const t = $("#toast");
+  if (t) t.append(d);
   setTimeout(() => d.remove(), 3500);
 }
 
@@ -221,8 +222,63 @@ function initDb() {
   return db;
 }
 
+function goToConsentGate() {
+  const n = document.getElementById("noticeGate");
+  const c = document.getElementById("consentGate");
+  if (n) {
+    n.classList.add("hidden");
+    n.style.display = "none";
+  }
+  if (c) {
+    c.classList.remove("hidden");
+    c.style.display = "flex";
+  }
+}
+
+function updateGates() {
+  const t = document.getElementById("agreeTerms");
+  const b1 = document.getElementById("btnToEligibility");
+  if (b1) b1.disabled = !(t && t.checked);
+
+  const a = document.getElementById("agreeAge");
+  const m = document.getElementById("agreeMock");
+  const b2 = document.getElementById("btnFinishGates");
+  if (b2) b2.disabled = !(a && a.checked && m && m.checked);
+}
+
+function openEligibility() {
+  const t = document.getElementById("agreeTerms");
+  if (t && !t.checked) return;
+  TERMS_ACCEPTED = true;
+  const c = document.getElementById("consentGate");
+  const e = document.getElementById("eligibilityGate");
+  if (c) {
+    c.classList.add("hidden");
+    c.style.display = "none";
+  }
+  if (e) {
+    e.classList.remove("hidden");
+    e.style.display = "flex";
+  }
+}
+
+function finishGates() {
+  const a = document.getElementById("agreeAge");
+  const m = document.getElementById("agreeMock");
+  if ((a && !a.checked) || (m && !m.checked)) return;
+  ELIGIBILITY_ACCEPTED = true;
+  const e = document.getElementById("eligibilityGate");
+  if (e) {
+    e.classList.add("hidden");
+    e.style.display = "none";
+  }
+  renderLogin();
+  const loginEl = document.getElementById("login");
+  if (loginEl) loginEl.style.display = "block";
+}
+
 function renderLogin() {
-  const box = $("#lbox");
+  const box = document.getElementById("lbox");
   if (!box) return;
   box.innerHTML = `
     <div style="text-align:center;margin-bottom:14px">
@@ -236,20 +292,26 @@ function renderLogin() {
       <button type="button" class="btn w" id="btnDoLogin">دخول البوابة</button>
     </div>
   `;
-  $("#btnDoLogin").addEventListener("click", () => {
-    const code = ($("#codeInp").value || "").trim() || "مستخدم تجريبي";
-    ME = { name: code };
-    window._all = [...MOCK_RECORDS];
-    $("#login").style.display = "none";
-    $("#app").style.display = "block";
-    renderNav();
-    renderView();
-    toast("تم الدخول إلى بوابة الموظفين");
-  });
+  const btn = document.getElementById("btnDoLogin");
+  if (btn) {
+    btn.onclick = () => {
+      const inp = document.getElementById("codeInp");
+      const code = ((inp && inp.value) || "").trim() || "مستخدم تجريبي";
+      ME = { name: code };
+      window._all = [...MOCK_RECORDS];
+      const l = document.getElementById("login");
+      const app = document.getElementById("app");
+      if (l) l.style.display = "none";
+      if (app) app.style.display = "block";
+      renderNav();
+      renderView();
+      toast("تم الدخول إلى بوابة الموظفين");
+    };
+  }
 }
 
 function renderNav() {
-  const nav = $("#nav");
+  const nav = document.getElementById("nav");
   if (!nav) return;
   const tabs = [
     { id: "home", label: "الرئيسية" },
@@ -258,11 +320,11 @@ function renderNav() {
   ];
   nav.innerHTML = tabs.map(t => `<button type="button" class="${TAB === t.id ? "on" : ""}" data-tab="${t.id}">${t.label}</button>`).join("");
   nav.querySelectorAll("button").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.onclick = () => {
       TAB = btn.dataset.tab;
       renderNav();
       renderView();
-    });
+    };
   });
 }
 
@@ -280,7 +342,7 @@ function renderPermBanner() {
 }
 
 function renderView() {
-  const view = $("#view");
+  const view = document.getElementById("view");
   if (!view) return;
   const rows = window._all || MOCK_RECORDS;
 
@@ -337,14 +399,17 @@ function renderView() {
         </div>
       </div>
     `;
-    $("#qInp").addEventListener("input", e => { FILT.q = e.target.value; renderView(); });
-    $("#sSel").addEventListener("change", e => { FILT.s = e.target.value; renderView(); });
-    $("#btnAddMock").addEventListener("click", () => {
+    const qInp = document.getElementById("qInp");
+    const sSel = document.getElementById("sSel");
+    const addBtn = document.getElementById("btnAddMock");
+    if (qInp) qInp.oninput = e => { FILT.q = e.target.value; renderView(); };
+    if (sSel) sSel.onchange = e => { FILT.s = e.target.value; renderView(); };
+    if (addBtn) addBtn.onclick = () => {
       const n = rows.length + 1;
       rows.unshift({ id: String(1000 + n), name: "سجل تجريبي " + n, status: "جديد", date: "2026-12-08", note: "بيانات وهمية للعرض فقط" });
       renderView();
       toast("تمت إضافة سجل وهمي");
-    });
+    };
   } else if (TAB === "stats") {
     view.innerHTML = `
       ${renderPermBanner()}
@@ -360,74 +425,51 @@ function renderView() {
   }
 
   view.querySelectorAll("[data-go]").forEach(el => {
-    el.addEventListener("click", () => {
+    el.onclick = () => {
       TAB = el.dataset.go;
       renderNav();
       renderView();
-    });
+    };
   });
 
-  const allowBtn = $("#btnAllowMedia");
-  const laterBtn = $("#btnLaterMedia");
-  if (allowBtn) allowBtn.addEventListener("click", () => setMediaPermission(true));
-  if (laterBtn) laterBtn.addEventListener("click", () => setMediaPermission(false));
+  const allowBtn = document.getElementById("btnAllowMedia");
+  const laterBtn = document.getElementById("btnLaterMedia");
+  if (allowBtn) allowBtn.onclick = () => setMediaPermission(true);
+  if (laterBtn) laterBtn.onclick = () => setMediaPermission(false);
 }
 
 function setMediaPermission(allowed) {
   MEDIA_ALLOWED = Boolean(allowed);
-  const b = $("#permBanner");
+  const b = document.getElementById("permBanner");
   if (b) b.remove();
   toast(MEDIA_ALLOWED ? "تم منح السماح للصور والملفات" : "تم تأجيل السماح للصور والملفات", !MEDIA_ALLOWED);
-}
-
-function updateGates() {
-  const t = $("#agreeTerms");
-  const b1 = $("#btnToEligibility");
-  if (b1) b1.disabled = !(t && t.checked);
-
-  const a = $("#agreeAge");
-  const m = $("#agreeMock");
-  const b2 = $("#btnFinishGates");
-  if (b2) b2.disabled = !(a && a.checked && m && m.checked);
 }
 
 function askLogout() {
   ME = null;
   TAB = "home";
-  $("#app").style.display = "none";
+  const app = document.getElementById("app");
+  const loginEl = document.getElementById("login");
+  if (app) app.style.display = "none";
   renderLogin();
-  $("#login").style.display = "block";
+  if (loginEl) loginEl.style.display = "block";
   toast("تم تسجيل الخروج");
 }
+
+(function bindAll() {
+  initDb();
+  renderLogin();
+  updateGates();
+  const btnU = document.getElementById("btnUnderstand");
+  if (btnU) btnU.addEventListener("click", goToConsentGate);
+})();
 
 document.addEventListener("DOMContentLoaded", () => {
   initDb();
   renderLogin();
   updateGates();
-
-  $("#btnUnderstand").addEventListener("click", () => {
-    $("#noticeGate").classList.add("hidden");
-    $("#consentGate").classList.remove("hidden");
-  });
-
-  $("#agreeTerms").addEventListener("change", updateGates);
-  $("#btnToEligibility").addEventListener("click", () => {
-    if (!$("#agreeTerms").checked) return;
-    TERMS_ACCEPTED = true;
-    $("#consentGate").classList.add("hidden");
-    $("#eligibilityGate").classList.remove("hidden");
-  });
-
-  $("#agreeAge").addEventListener("change", updateGates);
-  $("#agreeMock").addEventListener("change", updateGates);
-  $("#btnFinishGates").addEventListener("click", () => {
-    if (!$("#agreeAge").checked || !$("#agreeMock").checked) return;
-    ELIGIBILITY_ACCEPTED = true;
-    $("#eligibilityGate").classList.add("hidden");
-    $("#login").style.display = "block";
-  });
-
-  $("#btnLogout").addEventListener("click", askLogout);
+  const btnU = document.getElementById("btnUnderstand");
+  if (btnU) btnU.addEventListener("click", goToConsentGate);
 });
 
 window.addEventListener("load", initDb);
