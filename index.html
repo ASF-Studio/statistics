@@ -1,477 +1,425 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <title>بوابة الموظفين</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap"></noscript>
 <style>
-:root{--g:#0F4C3A;--g2:#14604A;--gl:#E8F0EC;--bg:#F4F6F5;--b:#D9DEE2;--t:#1F2937;--m:#5B6573;--r:#A32020;--rad:10px;--sp:16px;--sh:0 1px 2px rgba(15,76,58,.06),0 2px 8px rgba(15,76,58,.05);--sh2:0 4px 16px rgba(15,76,58,.12)}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--t);font-size:15px;line-height:1.6;overflow-wrap:anywhere;padding-bottom:env(safe-area-inset-bottom)}
-button,input,select,textarea{font:inherit}
-a{color:var(--g)}
+:root{--g:#0F4C3A;--gl:#E8F0EC;--bg:#F4F6F5;--b:#D9DEE2;--t:#1F2937;--m:#5B6573;--r:#A32020;--rad:10px;--sp:16px;--sh:0 1px 2px rgba(15,76,58,.06),0 2px 8px rgba(15,76,58,.05);--sh2:0 4px 16px rgba(15,76,58,.12)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+body{margin:0;font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--t);font-size:15px;line-height:1.6;overflow-wrap:anywhere;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit}
 :focus-visible{outline:3px solid #8DB8A5;outline-offset:2px}
-.btn{background:#E3EEE8;color:var(--g);border:1px solid #9FC0AF;border-radius:var(--rad);padding:8px 16px;min-height:42px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;transition:background .15s,box-shadow .15s}
-.btn:hover{background:#D5E6DC;box-shadow:var(--sh)}.btn.o{background:#fff;border-color:#C3D0C9}.btn.o:hover{background:#F3F7F5}.btn.d{background:#FBECEC;color:var(--r);border-color:#E3B9B9}.btn.d:hover{background:#F6DCDC}.btn:disabled{opacity:.5;cursor:default}.btn.w{width:100%}.btn.sm{min-height:36px;padding:4px 12px;font-size:13px}
-input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--b);border-radius:var(--rad);background:#fff;color:var(--t);font-size:16px;transition:border-color .15s,box-shadow .15s}
-input:hover,select:hover,textarea:hover{border-color:#B6C4BC}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px var(--gl)}
+.btn{background:#E3EEE8;color:var(--g);border:1px solid #9FC0AF;border-radius:var(--rad);padding:8px 16px;min-height:42px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;transition:background .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:hover{background:#D5E6DC;box-shadow:var(--sh)}
+.btn.o{background:#fff;border-color:#C3D0C9}
+.btn.o:hover{background:#F3F7F5}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn.w{width:100%}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:13px}
+input,select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--b);border-radius:var(--rad);background:#fff;color:var(--t);font-size:16px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px var(--gl)}
 label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}
-h2{margin:0;color:var(--g);font-size:21px}h3{margin:0 0 10px;color:var(--g);font-size:16px}
+h2{margin:0;color:var(--g);font-size:21px}
 small{color:var(--m)}
 .card{background:#fff;border:1px solid var(--b);border-radius:var(--rad);padding:var(--sp);margin-bottom:var(--sp);box-shadow:var(--sh)}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:var(--sp)}
-.stat{text-align:center;margin:0}.stat b{display:block;font-size:28px;color:var(--g);line-height:1.3}.stat span{color:var(--m);font-size:13px}
-button.stat{font:inherit;cursor:pointer;width:100%}button.stat:hover{box-shadow:var(--sh2)}button.stat.on{border-color:var(--g);background:var(--gl)}
+.stat{text-align:center;margin:0;font:inherit;color:inherit;cursor:pointer;width:100%;transition:box-shadow .15s}
+.stat:hover{box-shadow:var(--sh2)}
+.stat b{display:block;font-size:28px;color:var(--g);line-height:1.3}
+.stat span{color:var(--m);font-size:13px}
 header{background:#fff;border-bottom:3px solid var(--g);padding:10px var(--sp);padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10;box-shadow:var(--sh)}
-header .brand{font-weight:700;color:var(--g);font-size:18px;display:flex;align-items:center;gap:10px}header .sp{flex:1}
-.mono{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--g);color:#fff;font-weight:700;flex:0 0 auto}
-.pronly .mono{margin-bottom:6px}
-#nav{display:flex;gap:6px;flex-wrap:wrap}#nav button{background:#fff;border:1px solid var(--b);color:var(--t);border-radius:var(--rad);padding:8px 16px;min-height:42px;cursor:pointer;font-weight:600;transition:background .15s}
-#nav button:hover{background:#F3F7F5}#nav button.on{background:#D5E6DC;border-color:#7FA895;color:var(--g)}
+.brand{font-weight:700;color:var(--g);font-size:18px}
+.sp{flex:1}
+.mono{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--g);color:#fff;font-weight:700}
+#nav{display:flex;gap:6px;flex-wrap:wrap}
+#nav button{background:#fff;border:1px solid var(--b);color:var(--t);border-radius:var(--rad);padding:8px 16px;min-height:42px;cursor:pointer;font-weight:600;transition:background .15s;touch-action:manipulation}
+#nav button:hover{background:#F3F7F5}
+#nav button.on{background:#D5E6DC;border-color:#7FA895;color:var(--g)}
 main{max-width:1200px;margin:0 auto;padding:var(--sp)}
-#login{max-width:380px;margin:8vh auto;padding:0 14px;display:none}#app{display:none}
-.gateOverlay{position:fixed;inset:0;background:rgba(15,76,58,.14);z-index:350;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
-.gateOverlay.hidden{display:none !important}
-.noticeBox{background:#fff;border:1px solid var(--b);border-top:4px solid var(--g);border-radius:14px;max-width:460px;width:100%;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.18);text-align:center}
-.noticeIcon{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center}
-.noticeBox h2{margin-bottom:8px;font-size:20px}
-.noticeBox p{margin:0 0 16px;color:var(--t);font-size:15px}
-.termsList{text-align:right;background:var(--bg);border:1px solid var(--b);border-radius:var(--rad);padding:12px 14px;margin:0 0 14px;font-size:14px;color:var(--t)}
-.termsList li{margin-bottom:6px}
-.termsList li:last-child{margin-bottom:0}
-.chkRow{display:flex;align-items:flex-start;gap:10px;text-align:right;margin:0 0 14px;cursor:pointer;font-size:14px;color:var(--t)}
-.chkRow input[type="checkbox"]{width:20px;height:20px;min-height:20px;margin-top:3px;flex:0 0 auto;accent-color:var(--g)}
-.permBanner{background:#fff;border:1px solid var(--b);border-right:4px solid var(--g);border-radius:var(--rad);padding:12px 14px;margin-bottom:14px;display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.permBanner.show{display:flex}
-.permBanner p{margin:0;font-size:14px;color:var(--t)}
-.permActions{display:flex;gap:8px}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text-align:right;border-bottom:1px solid #eceff1;white-space:nowrap}th{background:#F9FAFB;color:var(--m);font-weight:600}tr.rw{cursor:pointer}tr.rw:hover td,tr.rw:focus td{background:#F6FAF8}
-.tag{background:var(--gl);color:var(--g);border-radius:6px;padding:2px 10px;font-size:12px;font-weight:600;vertical-align:middle}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.bar>*{flex:1;min-width:130px}.bar>.btn,.bar>h2{flex:0 0 auto;min-width:0}.bar>.sp{flex:1;min-width:0}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+#login{max-width:380px;margin:8vh auto;padding:0 14px}
+.gate{position:fixed;inset:0;background:rgba(15,76,58,.18);z-index:350;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.box{background:#fff;border:1px solid var(--b);border-top:4px solid var(--g);border-radius:14px;max-width:460px;width:100%;margin:auto;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.18);text-align:center}
+.ico{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center}
+.box h2{margin-bottom:8px;font-size:20px}
+.box p{margin:0 0 16px;font-size:15px}
+.terms{text-align:right;background:var(--bg);border:1px solid var(--b);border-radius:var(--rad);padding:12px 28px 12px 14px;margin:0 0 14px;font-size:14px}
+.terms li{margin-bottom:6px}
+.terms li:last-child{margin-bottom:0}
+.chk{display:flex;align-items:flex-start;gap:10px;text-align:right;margin:0 0 14px;cursor:pointer;font-size:14px;color:var(--t)}
+.chk input{width:22px;height:22px;min-height:22px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--g);cursor:pointer}
+.perm{background:#fff;border:1px solid var(--b);border-right:4px solid var(--g);border-radius:var(--rad);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.perm p{margin:0;font-size:14px}
+.perm div{display:flex;gap:8px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px;text-align:right;border-bottom:1px solid #eceff1;white-space:nowrap}
+th{background:#F9FAFB;color:var(--m);font-weight:600}
+tbody tr:hover td{background:#F6FAF8}
+.tag{background:var(--gl);color:var(--g);border-radius:6px;padding:2px 10px;font-size:12px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .cards{display:grid;gap:var(--sp);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.tile{border-right:5px solid var(--g);min-height:120px;display:flex;flex-direction:column;gap:6px;margin:0;cursor:pointer;text-decoration:none;color:var(--t);transition:box-shadow .15s,transform .15s}
-.tile:hover{box-shadow:var(--sh2);transform:translateY(-1px)}.tile .n{font-size:19px;font-weight:700;color:var(--g)}.tile .act{margin-top:auto;padding-top:8px}
-.hero{text-align:center;padding:28px var(--sp)}.hero p{color:var(--m);margin:8px 0 0}
-.cl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border:1px solid var(--b);border-radius:var(--rad);margin-bottom:10px;background:#fff;transition:box-shadow .15s,border-color .15s}
-.cl:hover{border-color:#B6C4BC;box-shadow:var(--sh)}
-.cl .cm{flex:1 1 200px;min-width:0;display:flex;flex-direction:column}.cl .cn{font-weight:700;font-size:16px;text-decoration:none;color:var(--g)}.cl .cn:hover{text-decoration:underline}
-.cl .cs{flex:0 0 170px}.cl .ca{display:flex;gap:6px;flex-wrap:wrap}
-.rs{color:var(--r);font-size:13px}
-.kvs{display:flex;gap:18px;flex-wrap:wrap;margin:2px 0}.kv{display:flex;flex-direction:column;line-height:1.3}.kv b{font-weight:600;font-size:13px;color:var(--t)}.kv i{font-style:normal;font-size:11px;color:var(--m)}
-.fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}.fbar .q{flex:2 1 220px;position:relative}.fbar .q input{padding-inline-start:38px}.fbar .q:before{content:"🔍";position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.6;pointer-events:none}.fbar select{flex:1 1 150px}.fbar small{flex:0 0 auto}
-.docs{display:grid;gap:var(--sp);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.docs iframe,.docs img{width:100%;height:220px;border:1px solid var(--b);border-radius:var(--rad);object-fit:contain}
-.brow{display:flex;align-items:center;gap:10px;margin:10px 0}.brow>span:first-child{width:120px;font-size:14px}.brow .tr{flex:1;background:#EEF1F0;border-radius:6px;height:16px;overflow:hidden}.brow .fl{height:100%}.brow b{width:36px;text-align:left}
-#modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:50;padding:12px;overflow-y:auto}#modal>div{background:#fff;border-radius:14px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}#modal>div:focus{outline:none}
-#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;right:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:99;pointer-events:none}#toast div{background:var(--g);color:#fff;padding:10px 16px;border-radius:var(--rad);box-shadow:var(--sh2)}#toast .e{background:var(--r)}
-#lock{position:fixed;inset:0;background:#fff;z-index:200;display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
-#lock h1{color:var(--r);margin:0 0 8px}#lock p{color:var(--m);margin:6px 0}#lk{font-size:64px;font-weight:700;color:var(--g);direction:ltr;margin-top:10px}
-.spin{text-align:center;padding:30px;color:var(--m)}
-#ld{position:fixed;inset:0;background:#ffffffd9;z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--g);font-weight:700}
-#ld i{width:46px;height:46px;border:5px solid var(--gl);border-top-color:var(--g);border-radius:50%;animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
-.why{background:#FDF2F2;border:1px solid #F0C9C9;color:var(--r);border-radius:var(--rad);padding:10px 12px;margin-top:10px}
-.srow{display:flex;gap:6px;margin-bottom:6px}.srow input{flex:1;min-width:0}.srow .btn{flex:0 0 auto}
-.pdfn,.pronly{display:none}
+.tile{border-right:5px solid var(--g);min-height:120px;display:flex;flex-direction:column;gap:6px;margin:0;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.tile:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.tile .n{font-size:19px;font-weight:700;color:var(--g)}
+.tile .act{margin-top:auto;padding-top:8px}
+.hero{text-align:center;padding:28px var(--sp)}
+.hero p{color:var(--m);margin:8px 0 0}
+.fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
+.fbar .q{flex:2 1 220px}
+.fbar select{flex:1 1 150px}
+.brow{display:flex;align-items:center;gap:10px;margin:10px 0}
+.brow>span:first-child{width:120px;font-size:14px}
+.brow .tr{flex:1;background:#EEF1F0;border-radius:6px;height:16px;overflow:hidden}
+.brow .fl{height:100%;transition:width .3s}
+.brow b{width:36px;text-align:left}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;right:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:999;pointer-events:none}
+#toast div{background:var(--g);color:#fff;padding:10px 16px;border-radius:var(--rad);box-shadow:var(--sh2)}
+#toast .e{background:var(--r)}
 #off{position:fixed;top:0;left:0;right:0;z-index:500;background:var(--r);color:#fff;text-align:center;padding:10px 14px;font-weight:700;display:none}
-body.offline #off{display:block}body.offline header{top:42px}
+body.offline #off{display:block}
+body.offline header{top:42px}
 @media(max-width:900px){.cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 @media(max-width:640px){
 :root{--sp:12px}
 body{font-size:14px}
-header{gap:8px}header .brand{font-size:16px}
-#nav{order:3;flex:1 1 100%;flex-wrap:nowrap}#nav button{flex:1;padding:8px 6px;font-size:14px}
-.two{grid-template-columns:1fr}
-.bar>*{flex:1 1 100%}.bar>.btn,.bar>h2{flex:1 1 auto}.bar>h2{flex-basis:100%}.bar>.sp{display:none}
-.cl .cs{flex:1 1 100%}.cl .ca{flex:1 1 100%}.cl .ca .btn{flex:1}
+header{gap:8px}
+.brand{font-size:16px}
+#nav{order:3;flex:1 1 100%;flex-wrap:nowrap}
+#nav button{flex:1;padding:8px 6px;font-size:14px}
 .grid{grid-template-columns:repeat(2,1fr)}
 .brow>span:first-child{width:92px;font-size:13px}
 .hero{padding:20px var(--sp)}
-#modal{align-items:flex-start}#modal>div{padding:16px;max-height:none;margin:8px 0}
+.box{padding:18px}
 }
 @media(max-height:520px) and (orientation:landscape){
-header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{padding:4px 12px;min-height:36px}
-#modal{align-items:flex-start}#modal>div{max-height:none;margin:4px auto}
-#login{margin:2vh auto}.hero{padding:14px var(--sp)}
+header{position:static}
+#nav{order:0;flex:0 1 auto;flex-wrap:wrap}
+#nav button{padding:4px 12px;min-height:36px}
+#login{margin:2vh auto}
+.hero{padding:14px var(--sp)}
+.box{padding:14px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
-@media print{header,.noprint,#toast,#ld,#modal,#off,.gateOverlay,.permBanner{display:none!important}body{background:#fff}main{padding:0}.card{break-inside:avoid;box-shadow:none}.docs iframe{display:none}.pdfn,.pronly{display:block}}
-</style></head><body>
-<div id="off" role="alert">⚠ لا يوجد اتصال بالإنترنت — تحقق من الشبكة وحاول مرة أخرى</div><div id="ld"><i></i><span>جارٍ التنفيذ… الرجاء الانتظار</span></div><div id="toast" aria-live="polite"></div><div id="modal"><div id="mb" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{header,#toast,#off,.gate,.perm,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="off" role="alert">⚠ لا يوجد اتصال بالإنترنت — تحقق من الشبكة وحاول مرة أخرى</div>
+<div id="toast" aria-live="polite"></div>
 
 <!-- الصفحة 1: تنويه البداية -->
-<div id="noticeGate" class="gateOverlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
-  <div class="noticeBox">
-    <div class="noticeIcon" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        <path d="M12 8v4"></path>
-        <circle cx="12" cy="16" r="1"></circle>
-      </svg>
+<div id="g1" class="gate" role="dialog" aria-modal="true" aria-labelledby="t1">
+  <div class="box">
+    <div class="ico" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><circle cx="12" cy="16" r="1"/></svg>
     </div>
-    <h2 id="noticeTitle">تنويه قبل المتابعة</h2>
+    <h2 id="t1">تنويه قبل المتابعة</h2>
     <p>هذه بوابة الموظفين الرسمية وهي جهة مستقلة، وليست حكومية ولا تابعة لأي شركة، وسيتم طلب السماح منك قبل الوصول إلى الصور والملفات.</p>
-    <button type="button" class="btn w" id="btnUnderstand" onclick="goToConsentGate()">فهمت</button>
+    <button type="button" class="btn w" data-act="gate2">فهمت</button>
   </div>
 </div>
 
-<!-- الصفحة 2: الموافقة على استخدام الموقع وإقرار الجهة المستقلة -->
-<div id="consentGate" class="gateOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
-  <div class="noticeBox">
-    <div class="noticeIcon" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 11l3 3L22 4"></path>
-        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-      </svg>
+<!-- الصفحة 2: الموافقة على استخدام الموقع -->
+<div id="g2" class="gate" role="dialog" aria-modal="true" aria-labelledby="t2" hidden>
+  <div class="box">
+    <div class="ico" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
     </div>
-    <h2 id="consentTitle">الموافقة على استخدام الموقع</h2>
-    <ul class="termsList">
+    <h2 id="t2">الموافقة على استخدام الموقع</h2>
+    <ul class="terms">
       <li>أقر وأوافق على شروط استخدام <strong>بوابة الموظفين</strong>.</li>
       <li>أفهم أنني أدخل إلى منصة غير حكومية ولا تتبع لأي شركة، وأتعامل معها من طرف جهة مستقلة.</li>
     </ul>
-    <label class="chkRow" for="agreeTerms">
-      <input type="checkbox" id="agreeTerms" onchange="updateGates()">
+    <label class="chk" for="agreeTerms">
+      <input type="checkbox" id="agreeTerms" data-chk>
       <span>أوافق على استخدام الموقع وأقر بفهمي أنه غير حكومي وغير تابع لأي شركة ومن طرف جهة مستقلة.</span>
     </label>
-    <button type="button" class="btn w" id="btnToEligibility" onclick="openEligibility()" disabled>التالي</button>
+    <button type="button" class="btn w" id="btnNext" data-act="gate3" disabled>التالي</button>
   </div>
 </div>
 
 <!-- الصفحة 3: تأكيد العمر والبيانات الوهمية -->
-<div id="eligibilityGate" class="gateOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="eligibilityTitle">
-  <div class="noticeBox">
-    <div class="noticeIcon" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <path d="M12 8v4l3 3"></path>
-      </svg>
+<div id="g3" class="gate" role="dialog" aria-modal="true" aria-labelledby="t3" hidden>
+  <div class="box">
+    <div class="ico" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
     </div>
-    <h2 id="eligibilityTitle">تأكيد العمر والبيانات</h2>
-    <ul class="termsList">
+    <h2 id="t3">تأكيد العمر والبيانات</h2>
+    <ul class="terms">
       <li>أؤكد أن عمري فوق 21 سنة.</li>
       <li>أفهم أن جميع السجلات هنا وهمية وغير حقيقية، وأن الموقع لا يطلب منك وضع أي معلومة شخصية.</li>
     </ul>
-    <label class="chkRow" for="agreeAge">
-      <input type="checkbox" id="agreeAge" onchange="updateGates()">
+    <label class="chk" for="agreeAge">
+      <input type="checkbox" id="agreeAge" data-chk>
       <span>أؤكد أن عمري فوق 21 سنة.</span>
     </label>
-    <label class="chkRow" for="agreeMock">
-      <input type="checkbox" id="agreeMock" onchange="updateGates()">
+    <label class="chk" for="agreeMock">
+      <input type="checkbox" id="agreeMock" data-chk>
       <span>أفهم أن جميع السجلات وهمية وغير حقيقية وأن الموقع لا يطلب مني وضع أي معلومة.</span>
     </label>
-    <button type="button" class="btn w" id="btnFinishGates" onclick="finishGates()" disabled>موافق ومتابعة</button>
+    <button type="button" class="btn w" id="btnFinish" data-act="finish" disabled>موافق ومتابعة</button>
   </div>
 </div>
 
-<div id="lock"><div><h1>تم حظرك مؤقتاً</h1><p>تجاوزت عدد المحاولات المسموحة للرقم الموحد</p><p>الوقت المتبقي للمحاولة من جديد</p><div id="lk">00:00</div></div></div>
-<div id="login"><div class="card" id="lbox"></div></div>
-<div id="app">
-<header><span class="brand" id="brand">بوابة الموظفين</span><span class="sp"></span><button type="button" class="btn o sm" id="btnLogout" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
-<main id="view"></main></div>
+<div id="login" hidden><div class="card" id="lbox"></div></div>
+
+<div id="app" hidden>
+  <header>
+    <span class="brand">بوابة الموظفين</span>
+    <span class="sp"></span>
+    <button type="button" class="btn o sm" data-act="logout">خروج</button>
+    <nav id="nav" aria-label="التنقل الرئيسي"></nav>
+  </header>
+  <main id="view"></main>
+</div>
 
 <script>
-const PORTAL_NAME = "بوابة الموظفين";
-const setNet = () => document.body.classList.toggle("offline", !navigator.onLine);
-window.addEventListener("offline", setNet);
-window.addEventListener("online", () => { setNet(); toast("عاد الاتصال بالإنترنت"); });
-setNet();
+(function () {
+  "use strict";
 
-const SUPABASE_URL = "https://cursiwpgzaisednzpjsi.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
-const FN = SUPABASE_URL + "/functions/v1/smooth-endpoint";
-let db = null;
-
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
-const norm = s => String(s ?? "").toLowerCase().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
-const STATUS = ["جديد", "قيد المعالجة", "بانتظار المستندات", "مكتمل", "مرفوض"];
-const CLR = { "جديد": "#3E7C67", "قيد المعالجة": "#8FB3A5", "بانتظار المستندات": "#C5D8CF", "مكتمل": "#0F4C3A", "مرفوض": "#A32020" };
-const DOCS = ["تعريف بالراتب", "مدد وأجور", "مستندات أخرى", "مستندات أخرى (2)"], DOCL = { "مستندات أخرى": "مُلم", "مستندات أخرى (2)": "مستندات أخرى" };
-
-let ME = null, STAFF = [], STAFF_OK = false, LAST = {}, SCR = {}, _rs = 0, FILT = { id: null, q: "", s: "" }, _ft = 0, KD = null, LT = 0;
-let MEDIA_ALLOWED = false, TERMS_ACCEPTED = false, ELIGIBILITY_ACCEPTED = false, TAB = "home";
-
-const MOCK_RECORDS = [
-  { id: "1001", name: "سجل تجريبي 1", status: "جديد", date: "2026-12-01", note: "بيانات وهمية للعرض فقط" },
-  { id: "1002", name: "سجل تجريبي 2", status: "قيد المعالجة", date: "2026-12-03", note: "بيانات وهمية للعرض فقط" },
-  { id: "1003", name: "سجل تجريبي 3", status: "بانتظار المستندات", date: "2026-12-05", note: "بيانات وهمية للعرض فقط" },
-  { id: "1004", name: "سجل تجريبي 4", status: "مكتمل", date: "2026-12-07", note: "بيانات وهمية للعرض فقط" }
-];
-
-const fmt = d => d ? new Date(d).toLocaleString("ar-SA") : "";
-const load = () => '<div class="spin">جارٍ التحميل…</div>';
-const srcList = v => String(v || "").split("|").map(x => x.trim()).filter(Boolean);
-const findC = id => (window._all || []).find(x => x.id === id) || {};
-function toast(m, err) {
-  const d = document.createElement("div");
-  d.textContent = m;
-  if (err) d.className = "e";
-  const t = $("#toast");
-  if (t) t.append(d);
-  setTimeout(() => d.remove(), 3500);
-}
-
-function initDb() {
-  try {
-    if (!db && window.supabase && typeof window.supabase.createClient === "function") {
-      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-  } catch (e) {}
-  return db;
-}
-
-function goToConsentGate() {
-  const n = document.getElementById("noticeGate");
-  const c = document.getElementById("consentGate");
-  if (n) {
-    n.classList.add("hidden");
-    n.style.display = "none";
-  }
-  if (c) {
-    c.classList.remove("hidden");
-    c.style.display = "flex";
-  }
-}
-
-function updateGates() {
-  const t = document.getElementById("agreeTerms");
-  const b1 = document.getElementById("btnToEligibility");
-  if (b1) b1.disabled = !(t && t.checked);
-
-  const a = document.getElementById("agreeAge");
-  const m = document.getElementById("agreeMock");
-  const b2 = document.getElementById("btnFinishGates");
-  if (b2) b2.disabled = !(a && a.checked && m && m.checked);
-}
-
-function openEligibility() {
-  const t = document.getElementById("agreeTerms");
-  if (t && !t.checked) return;
-  TERMS_ACCEPTED = true;
-  const c = document.getElementById("consentGate");
-  const e = document.getElementById("eligibilityGate");
-  if (c) {
-    c.classList.add("hidden");
-    c.style.display = "none";
-  }
-  if (e) {
-    e.classList.remove("hidden");
-    e.style.display = "flex";
-  }
-}
-
-function finishGates() {
-  const a = document.getElementById("agreeAge");
-  const m = document.getElementById("agreeMock");
-  if ((a && !a.checked) || (m && !m.checked)) return;
-  ELIGIBILITY_ACCEPTED = true;
-  const e = document.getElementById("eligibilityGate");
-  if (e) {
-    e.classList.add("hidden");
-    e.style.display = "none";
-  }
-  renderLogin();
-  const loginEl = document.getElementById("login");
-  if (loginEl) loginEl.style.display = "block";
-}
-
-function renderLogin() {
-  const box = document.getElementById("lbox");
-  if (!box) return;
-  box.innerHTML = `
-    <div style="text-align:center;margin-bottom:14px">
-      <div class="mono" style="width:48px;height:48px;margin:0 auto 8px">ب</div>
-      <h2>${esc(PORTAL_NAME)}</h2>
-      <small>جهة مستقلة غير حكومية — جميع السجلات وهمية ولا نطلب أي معلومة شخصية</small>
-    </div>
-    <label for="codeInp">رمز الدخول التجريبي (اختياري)</label>
-    <input id="codeInp" type="text" placeholder="اتركه فارغاً أو أدخل أي رمز تجريبي">
-    <div style="margin-top:14px">
-      <button type="button" class="btn w" id="btnDoLogin">دخول البوابة</button>
-    </div>
-  `;
-  const btn = document.getElementById("btnDoLogin");
-  if (btn) {
-    btn.onclick = () => {
-      const inp = document.getElementById("codeInp");
-      const code = ((inp && inp.value) || "").trim() || "مستخدم تجريبي";
-      ME = { name: code };
-      window._all = [...MOCK_RECORDS];
-      const l = document.getElementById("login");
-      const app = document.getElementById("app");
-      if (l) l.style.display = "none";
-      if (app) app.style.display = "block";
-      renderNav();
-      renderView();
-      toast("تم الدخول إلى بوابة الموظفين");
-    };
-  }
-}
-
-function renderNav() {
-  const nav = document.getElementById("nav");
-  if (!nav) return;
-  const tabs = [
+  var PORTAL_NAME = "بوابة الموظفين";
+  var STATUS = ["جديد", "قيد المعالجة", "بانتظار المستندات", "مكتمل", "مرفوض"];
+  var CLR = { "جديد": "#3E7C67", "قيد المعالجة": "#8FB3A5", "بانتظار المستندات": "#C5D8CF", "مكتمل": "#0F4C3A", "مرفوض": "#A32020" };
+  var TABS = [
     { id: "home", label: "الرئيسية" },
     { id: "records", label: "السجلات الوهمية" },
     { id: "stats", label: "الإحصائيات" }
   ];
-  nav.innerHTML = tabs.map(t => `<button type="button" class="${TAB === t.id ? "on" : ""}" data-tab="${t.id}">${t.label}</button>`).join("");
-  nav.querySelectorAll("button").forEach(btn => {
-    btn.onclick = () => {
-      TAB = btn.dataset.tab;
-      renderNav();
-      renderView();
-    };
-  });
-}
+  var NOTE = "بيانات وهمية للعرض فقط";
 
-function renderPermBanner() {
-  if (MEDIA_ALLOWED) return "";
-  return `
-    <div class="permBanner show" id="permBanner">
-      <p>طلب سماح: هل تسمح بالوصول إلى الصور والملفات المرفقة في بوابة الموظفين؟</p>
-      <div class="permActions">
-        <button type="button" class="btn sm" id="btnAllowMedia">سماح</button>
-        <button type="button" class="btn o sm" id="btnLaterMedia">لاحقاً</button>
-      </div>
-    </div>
-  `;
-}
+  var S = { tab: "home", q: "", s: "", media: false, user: null };
+  var nextId = 1005;
+  var rows = [];
 
-function renderView() {
-  const view = document.getElementById("view");
-  if (!view) return;
-  const rows = window._all || MOCK_RECORDS;
-
-  if (TAB === "home") {
-    view.innerHTML = `
-      ${renderPermBanner()}
-      <div class="card hero">
-        <h2>مرحباً بك في ${esc(PORTAL_NAME)}</h2>
-        <p>منصة مستقلة غير حكومية وغير تابعة لأي شركة — جميع السجلات المعروضة وهمية ولا يُطلب منك إدخال أي بيانات شخصية.</p>
-      </div>
-      <div class="grid">
-        <button type="button" class="card stat" data-go="records"><b>${rows.length}</b><span>إجمالي السجلات الوهمية</span></button>
-        <button type="button" class="card stat" data-go="records"><b>${rows.filter(r => r.status === "مكتمل").length}</b><span>مكتمل</span></button>
-        <button type="button" class="card stat" data-go="records"><b>${rows.filter(r => r.status === "قيد المعالجة").length}</b><span>قيد المعالجة</span></button>
-        <button type="button" class="card stat" data-go="stats"><b>100%</b><span>بيانات تجريبية</span></button>
-      </div>
-      <div class="cards">
-        <div class="card tile" data-go="records">
-          <div class="n">استعراض السجلات الوهمية</div>
-          <small>عرض وتصفية السجلات التجريبية</small>
-          <div class="act"><span class="tag">فتح القسم</span></div>
-        </div>
-        <div class="card tile" data-go="stats">
-          <div class="n">ملخص الحالات</div>
-          <small>عرض توزيع الحالات التجريبية</small>
-          <div class="act"><span class="tag">عرض الملخص</span></div>
-        </div>
-      </div>
-    `;
-  } else if (TAB === "records") {
-    const q = norm(FILT.q);
-    const filtered = rows.filter(r => (!FILT.s || r.status === FILT.s) && (!q || norm(r.name + " " + r.id + " " + r.note).includes(q)));
-    view.innerHTML = `
-      ${renderPermBanner()}
-      <div class="card">
-        <div class="top">
-          <h2>السجلات الوهمية</h2>
-          <button type="button" class="btn sm" id="btnAddMock">+ إضافة سجل تجريبي</button>
-        </div>
-        <div class="fbar">
-          <div class="q"><input id="qInp" type="search" value="${esc(FILT.q)}" placeholder="بحث في السجلات الوهمية…"></div>
-          <select id="sSel">
-            <option value="">كل الحالات</option>
-            ${STATUS.map(st => `<option value="${st}" ${FILT.s === st ? "selected" : ""}>${st}</option>`).join("")}
-          </select>
-        </div>
-        <div class="tw">
-          <table>
-            <thead><tr><th>الرقم</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th><th>ملاحظة</th></tr></thead>
-            <tbody>
-              ${filtered.map(r => `<tr class="rw"><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td><span class="tag">${esc(r.status)}</span></td><td>${esc(r.date)}</td><td>${esc(r.note)}</td></tr>`).join("") || '<tr><td colspan="5" style="text-align:center">لا توجد نتائج مطابقة</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-    const qInp = document.getElementById("qInp");
-    const sSel = document.getElementById("sSel");
-    const addBtn = document.getElementById("btnAddMock");
-    if (qInp) qInp.oninput = e => { FILT.q = e.target.value; renderView(); };
-    if (sSel) sSel.onchange = e => { FILT.s = e.target.value; renderView(); };
-    if (addBtn) addBtn.onclick = () => {
-      const n = rows.length + 1;
-      rows.unshift({ id: String(1000 + n), name: "سجل تجريبي " + n, status: "جديد", date: "2026-12-08", note: "بيانات وهمية للعرض فقط" });
-      renderView();
-      toast("تمت إضافة سجل وهمي");
-    };
-  } else if (TAB === "stats") {
-    view.innerHTML = `
-      ${renderPermBanner()}
-      <div class="card">
-        <h2>توزيع الحالات (بيانات وهمية)</h2>
-        ${STATUS.map(st => {
-          const c = rows.filter(r => r.status === st).length;
-          const pct = rows.length ? Math.round((c / rows.length) * 100) : 0;
-          return `<div class="brow"><span>${st}</span><div class="tr"><div class="fl" style="width:${pct}%;background:${CLR[st]}"></div></div><b>${c}</b></div>`;
-        }).join("")}
-      </div>
-    `;
+  function freshRows() {
+    return [
+      { id: "1001", name: "سجل تجريبي 1", status: "جديد", date: "2026-12-01", note: NOTE },
+      { id: "1002", name: "سجل تجريبي 2", status: "قيد المعالجة", date: "2026-12-03", note: NOTE },
+      { id: "1003", name: "سجل تجريبي 3", status: "بانتظار المستندات", date: "2026-12-05", note: NOTE },
+      { id: "1004", name: "سجل تجريبي 4", status: "مكتمل", date: "2026-12-07", note: NOTE }
+    ];
   }
 
-  view.querySelectorAll("[data-go]").forEach(el => {
-    el.onclick = () => {
-      TAB = el.dataset.go;
-      renderNav();
-      renderView();
-    };
+  var $ = function (id) { return document.getElementById(id); };
+  var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); };
+  var norm = function (s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; })
+      .replace(/[\u064B-\u065F\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
+  };
+
+  function toast(m, err) {
+    var t = $("toast");
+    if (!t) return;
+    var d = document.createElement("div");
+    d.textContent = m;
+    if (err) d.className = "e";
+    t.appendChild(d);
+    setTimeout(function () { d.remove(); }, 3000);
+  }
+
+  /* حالة الاتصال */
+  function setNet() { document.body.classList.toggle("offline", !navigator.onLine); }
+  window.addEventListener("offline", setNet);
+  window.addEventListener("online", function () { setNet(); toast("عاد الاتصال بالإنترنت"); });
+  setNet();
+
+  /* ===== شاشات التنويه والموافقة ===== */
+  function showGate(n) {
+    ["g1", "g2", "g3"].forEach(function (id, i) { $(id).hidden = (i + 1 !== n); });
+    if (n) {
+      var f = $("g" + n).querySelector("button:not([disabled]), input");
+      if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  function updateGates() {
+    $("btnNext").disabled = !$("agreeTerms").checked;
+    $("btnFinish").disabled = !($("agreeAge").checked && $("agreeMock").checked);
+  }
+
+  function finishGates() {
+    if (!($("agreeAge").checked && $("agreeMock").checked)) return;
+    showGate(0);
+    renderLogin();
+    $("login").hidden = false;
+    var i = $("codeInp");
+    if (i) try { i.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  /* ===== تسجيل الدخول ===== */
+  function renderLogin() {
+    $("lbox").innerHTML =
+      '<div style="text-align:center;margin-bottom:14px">' +
+      '<div class="mono" style="width:48px;height:48px;margin:0 auto 8px">ب</div>' +
+      "<h2>" + esc(PORTAL_NAME) + "</h2>" +
+      "<small>جهة مستقلة غير حكومية — جميع السجلات وهمية ولا نطلب أي معلومة شخصية</small></div>" +
+      '<label for="codeInp">رمز الدخول التجريبي (اختياري)</label>' +
+      '<input id="codeInp" type="text" autocomplete="off" placeholder="اتركه فارغاً أو أدخل أي رمز تجريبي">' +
+      '<div style="margin-top:14px"><button type="button" class="btn w" data-act="login">دخول البوابة</button></div>';
+  }
+
+  function doLogin() {
+    var inp = $("codeInp");
+    S.user = ((inp && inp.value) || "").trim() || "مستخدم تجريبي";
+    rows = freshRows();
+    nextId = 1005;
+    S.tab = "home"; S.q = ""; S.s = "";
+    $("login").hidden = true;
+    $("app").hidden = false;
+    renderNav();
+    renderView();
+    window.scrollTo(0, 0);
+    toast("تم الدخول إلى " + PORTAL_NAME);
+  }
+
+  function doLogout() {
+    S.user = null;
+    S.tab = "home";
+    $("app").hidden = true;
+    renderLogin();
+    $("login").hidden = false;
+    window.scrollTo(0, 0);
+    toast("تم تسجيل الخروج");
+  }
+
+  /* ===== التنقل والعرض ===== */
+  function renderNav() {
+    $("nav").innerHTML = TABS.map(function (t) {
+      return '<button type="button" data-act="tab" data-tab="' + t.id + '" class="' + (S.tab === t.id ? "on" : "") + '"' +
+        (S.tab === t.id ? ' aria-current="page"' : "") + ">" + t.label + "</button>";
+    }).join("");
+  }
+
+  function permBanner() {
+    if (S.media) return "";
+    return '<div class="perm" id="permBanner"><p>طلب سماح: هل تسمح بالوصول إلى الصور والملفات المرفقة في ' + esc(PORTAL_NAME) + "؟</p>" +
+      '<div><button type="button" class="btn sm" data-act="allow">سماح</button>' +
+      '<button type="button" class="btn o sm" data-act="later">لاحقاً</button></div></div>';
+  }
+
+  function count(st) { return rows.filter(function (r) { return r.status === st; }).length; }
+
+  function recordRows() {
+    var q = norm(S.q);
+    var list = rows.filter(function (r) {
+      return (!S.s || r.status === S.s) && (!q || norm(r.name + " " + r.id + " " + r.note).indexOf(q) !== -1);
+    });
+    if (!list.length) return '<tr><td colspan="5" style="text-align:center">لا توجد نتائج مطابقة</td></tr>';
+    return list.map(function (r) {
+      return "<tr><td>" + esc(r.id) + "</td><td>" + esc(r.name) + '</td><td><span class="tag">' + esc(r.status) +
+        "</span></td><td>" + esc(r.date) + "</td><td>" + esc(r.note) + "</td></tr>";
+    }).join("");
+  }
+
+  function renderView() {
+    var v = $("view"), h = "";
+    if (S.tab === "home") {
+      h = permBanner() +
+        '<div class="card hero"><h2>مرحباً بك في ' + esc(PORTAL_NAME) + "</h2>" +
+        "<p>منصة مستقلة غير حكومية وغير تابعة لأي شركة — جميع السجلات المعروضة وهمية ولا يُطلب منك إدخال أي بيانات شخصية.</p></div>" +
+        '<div class="grid">' +
+        '<button type="button" class="card stat" data-act="go" data-tab="records"><b>' + rows.length + "</b><span>إجمالي السجلات الوهمية</span></button>" +
+        '<button type="button" class="card stat" data-act="go" data-tab="records"><b>' + count("مكتمل") + "</b><span>مكتمل</span></button>" +
+        '<button type="button" class="card stat" data-act="go" data-tab="records"><b>' + count("قيد المعالجة") + "</b><span>قيد المعالجة</span></button>" +
+        '<button type="button" class="card stat" data-act="go" data-tab="stats"><b>100%</b><span>بيانات تجريبية</span></button></div>' +
+        '<div class="cards">' +
+        '<div class="card tile" role="button" tabindex="0" data-act="go" data-tab="records"><div class="n">استعراض السجلات الوهمية</div><small>عرض وتصفية السجلات التجريبية</small><div class="act"><span class="tag">فتح القسم</span></div></div>' +
+        '<div class="card tile" role="button" tabindex="0" data-act="go" data-tab="stats"><div class="n">ملخص الحالات</div><small>عرض توزيع الحالات التجريبية</small><div class="act"><span class="tag">عرض الملخص</span></div></div></div>';
+    } else if (S.tab === "records") {
+      h = permBanner() +
+        '<div class="card"><div class="top"><h2>السجلات الوهمية</h2>' +
+        '<button type="button" class="btn sm" data-act="add">+ إضافة سجل تجريبي</button></div>' +
+        '<div class="fbar"><div class="q"><input id="qInp" type="search" value="' + esc(S.q) + '" placeholder="🔍 بحث في السجلات الوهمية…" aria-label="بحث"></div>' +
+        '<select id="sSel" aria-label="تصفية الحالة"><option value="">كل الحالات</option>' +
+        STATUS.map(function (st) { return '<option value="' + st + '"' + (S.s === st ? " selected" : "") + ">" + st + "</option>"; }).join("") +
+        "</select></div>" +
+        '<div class="tw"><table><thead><tr><th>الرقم</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th><th>ملاحظة</th></tr></thead>' +
+        '<tbody id="tb">' + recordRows() + "</tbody></table></div></div>";
+    } else {
+      h = permBanner() +
+        '<div class="card"><h2 style="margin-bottom:10px">توزيع الحالات (بيانات وهمية)</h2>' +
+        STATUS.map(function (st) {
+          var c = count(st), p = rows.length ? Math.round(c / rows.length * 100) : 0;
+          return '<div class="brow"><span>' + st + '</span><div class="tr"><div class="fl" style="width:' + p + "%;background:" + CLR[st] + '"></div></div><b>' + c + "</b></div>";
+        }).join("") + "</div>";
+    }
+    v.innerHTML = h;
+  }
+
+  function goTab(t) {
+    S.tab = t;
+    renderNav();
+    renderView();
+    window.scrollTo(0, 0);
+  }
+
+  function setMedia(allowed) {
+    S.media = !!allowed;
+    var b = $("permBanner");
+    if (b) b.remove();
+    toast(allowed ? "تم منح السماح للصور والملفات" : "تم تأجيل السماح للصور والملفات", !allowed);
+  }
+
+  function addRecord() {
+    var n = nextId - 1000;
+    rows.unshift({ id: String(nextId++), name: "سجل تجريبي " + n, status: "جديد", date: new Date().toISOString().slice(0, 10), note: NOTE });
+    if (S.tab === "records") { var tb = $("tb"); if (tb) tb.innerHTML = recordRows(); }
+    toast("تمت إضافة سجل وهمي");
+  }
+
+  /* ===== تفويض الأحداث (يعمل دائماً حتى بعد إعادة الرسم) ===== */
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-act]");
+    if (!el || el.disabled) return;
+    switch (el.dataset.act) {
+      case "gate2": showGate(2); break;
+      case "gate3": if ($("agreeTerms").checked) showGate(3); break;
+      case "finish": finishGates(); break;
+      case "login": doLogin(); break;
+      case "logout": doLogout(); break;
+      case "tab": case "go": goTab(el.dataset.tab); break;
+      case "allow": setMedia(true); break;
+      case "later": setMedia(false); break;
+      case "add": addRecord(); break;
+    }
   });
 
-  const allowBtn = document.getElementById("btnAllowMedia");
-  const laterBtn = document.getElementById("btnLaterMedia");
-  if (allowBtn) allowBtn.onclick = () => setMediaPermission(true);
-  if (laterBtn) laterBtn.onclick = () => setMediaPermission(false);
-}
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.matches("[data-chk]")) updateGates();
+    else if (t.id === "sSel") { S.s = t.value; var tb = $("tb"); if (tb) tb.innerHTML = recordRows(); }
+  });
 
-function setMediaPermission(allowed) {
-  MEDIA_ALLOWED = Boolean(allowed);
-  const b = document.getElementById("permBanner");
-  if (b) b.remove();
-  toast(MEDIA_ALLOWED ? "تم منح السماح للصور والملفات" : "تم تأجيل السماح للصور والملفات", !MEDIA_ALLOWED);
-}
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "qInp") {
+      S.q = e.target.value;
+      var tb = $("tb");
+      if (tb) tb.innerHTML = recordRows();
+    }
+  });
 
-function askLogout() {
-  ME = null;
-  TAB = "home";
-  const app = document.getElementById("app");
-  const loginEl = document.getElementById("login");
-  if (app) app.style.display = "none";
-  renderLogin();
-  if (loginEl) loginEl.style.display = "block";
-  toast("تم تسجيل الخروج");
-}
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var t = e.target;
+    if (e.key === "Enter" && t.id === "codeInp") { e.preventDefault(); doLogin(); return; }
+    if (t.matches && t.matches('.tile[role="button"]')) { e.preventDefault(); goTab(t.dataset.tab); }
+  });
 
-(function bindAll() {
-  initDb();
-  renderLogin();
+  /* بدء التشغيل */
   updateGates();
-  const btnU = document.getElementById("btnUnderstand");
-  if (btnU) btnU.addEventListener("click", goToConsentGate);
+  renderLogin();
 })();
-
-document.addEventListener("DOMContentLoaded", () => {
-  initDb();
-  renderLogin();
-  updateGates();
-  const btnU = document.getElementById("btnUnderstand");
-  if (btnU) btnU.addEventListener("click", goToConsentGate);
-});
-
-window.addEventListener("load", initDb);
 </script>
-</body></html>
+</body>
+</html>
