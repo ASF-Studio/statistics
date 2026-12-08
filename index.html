@@ -41,7 +41,7 @@ main{max-width:1200px;margin:0 auto;padding:var(--sp)}
 .termsList{text-align:right;background:var(--bg);border:1px solid var(--b);border-radius:var(--rad);padding:12px 14px;margin:0 0 14px;font-size:14px;color:var(--t)}
 .termsList li{margin-bottom:6px}
 .termsList li:last-child{margin-bottom:0}
-.chkRow{display:flex;align-items:flex-start;gap:10px;text-align:right;margin:0 0 16px;cursor:pointer;font-size:14px;color:var(--t)}
+.chkRow{display:flex;align-items:flex-start;gap:10px;text-align:right;margin:0 0 14px;cursor:pointer;font-size:14px;color:var(--t)}
 .chkRow input[type="checkbox"]{width:20px;height:20px;min-height:20px;margin-top:3px;flex:0 0 auto;accent-color:var(--g)}
 .permBanner{background:#fff;border:1px solid var(--b);border-right:4px solid var(--g);border-radius:var(--rad);padding:12px 14px;margin-bottom:14px;display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .permBanner.show{display:flex}
@@ -77,8 +77,6 @@ main{max-width:1200px;margin:0 auto;padding:var(--sp)}
 .pdfn,.pronly{display:none}
 #off{position:fixed;top:0;left:0;right:0;z-index:500;background:var(--r);color:#fff;text-align:center;padding:10px 14px;font-weight:700;display:none}
 body.offline #off{display:block}body.offline header{top:42px}
-#splash{position:fixed;inset:0;background:#fff;z-index:400;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .12s}#splash.off{opacity:0;pointer-events:none;display:none}
-#splash .sb{width:150px;height:4px;background:var(--gl);border-radius:4px;overflow:hidden;margin:22px auto 10px}#splash .sb:after{content:"";display:block;height:100%;width:40%;background:var(--g);border-radius:4px;animation:slide 1.1s ease-in-out infinite}@keyframes slide{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}#splash p{margin:0;color:var(--m);font-size:14px}
 @media(max-width:900px){.cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 @media(max-width:640px){
 :root{--sp:12px}
@@ -102,7 +100,6 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
 @media print{header,.noprint,#toast,#ld,#modal,#off,.gateOverlay,.permBanner{display:none!important}body{background:#fff}main{padding:0}.card{break-inside:avoid;box-shadow:none}.docs iframe{display:none}.pdfn,.pronly{display:block}}
 </style></head><body>
 <div id="off" role="alert">⚠ لا يوجد اتصال بالإنترنت — تحقق من الشبكة وحاول مرة أخرى</div><div id="ld"><i></i><span>جارٍ التنفيذ… الرجاء الانتظار</span></div><div id="toast" aria-live="polite"></div><div id="modal"><div id="mb" role="dialog" aria-modal="true" tabindex="-1"></div></div>
-<div id="splash" onclick="hideSplash()"><div><div class="sb"></div><p>جارٍ التحميل…</p></div></div>
 
 <!-- الصفحة 1: تنويه البداية -->
 <div id="noticeGate" class="gateOverlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
@@ -120,7 +117,7 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
   </div>
 </div>
 
-<!-- الصفحة 2: إقرار والموافقة على استخدام الموقع -->
+<!-- الصفحة 2: الموافقة على استخدام الموقع وإقرار الجهة المستقلة -->
 <div id="consentGate" class="gateOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
   <div class="noticeBox">
     <div class="noticeIcon" aria-hidden="true">
@@ -131,15 +128,40 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
     </div>
     <h2 id="consentTitle">الموافقة على استخدام الموقع</h2>
     <ul class="termsList">
-      <li>أقر وأوافق على شروط وسياسة استخدام <strong>بوابة الموظفين</strong>.</li>
-      <li>أفهم تماماً أنني أدخل إلى منصة غير حكومية ولا تتبع لأي شركة.</li>
-      <li>أقر بأنني أدخل وأتعامل مع البوابة من طرف جهة مستقلة وبكامل علمي وموافقتي.</li>
+      <li>أقر وأوافق على شروط استخدام <strong>بوابة الموظفين</strong>.</li>
+      <li>أفهم أنني أدخل إلى منصة غير حكومية ولا تتبع لأي شركة، وأتعامل معها من طرف جهة مستقلة.</li>
     </ul>
     <label class="chkRow" for="agreeTerms">
-      <input type="checkbox" id="agreeTerms" onchange="toggleConsentBtn()">
-      <span>أوافق على جميع ما ورد أعلاه وأؤكد فهمي الكامل لطبيعة الموقع المستقلة وغير الحكومية.</span>
+      <input type="checkbox" id="agreeTerms" onchange="updateGates()">
+      <span>أوافق على استخدام الموقع وأقر بفهمي أنه غير حكومي وغير تابع لأي شركة ومن طرف جهة مستقلة.</span>
     </label>
-    <button type="button" class="btn w" id="btnConsent" onclick="acceptConsent()" disabled>موافق ومتابعة</button>
+    <button type="button" class="btn w" id="btnToEligibility" onclick="openEligibility()" disabled>التالي</button>
+  </div>
+</div>
+
+<!-- الصفحة 3: تأكيد العمر والبيانات الوهمية -->
+<div id="eligibilityGate" class="gateOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="eligibilityTitle">
+  <div class="noticeBox">
+    <div class="noticeIcon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 8v4l3 3"></path>
+      </svg>
+    </div>
+    <h2 id="eligibilityTitle">تأكيد العمر والبيانات</h2>
+    <ul class="termsList">
+      <li>أؤكد أن عمري فوق 21 سنة.</li>
+      <li>أفهم أن جميع السجلات هنا وهمية وغير حقيقية، وأن الموقع لا يطلب منك وضع أي معلومة شخصية.</li>
+    </ul>
+    <label class="chkRow" for="agreeAge">
+      <input type="checkbox" id="agreeAge" onchange="updateGates()">
+      <span>أؤكد أن عمري فوق 21 سنة.</span>
+    </label>
+    <label class="chkRow" for="agreeMock">
+      <input type="checkbox" id="agreeMock" onchange="updateGates()">
+      <span>أفهم أن جميع السجلات وهمية وغير حقيقية وأن الموقع لا يطلب مني وضع أي معلومة.</span>
+    </label>
+    <button type="button" class="btn w" id="btnFinishGates" onclick="finishGates()" disabled>موافق ومتابعة</button>
   </div>
 </div>
 
@@ -173,20 +195,12 @@ const norm = s => String(s ?? "").toLowerCase().replace(/[٠-٩]/g, d => d.charC
 const STATUS = ["جديد", "قيد المعالجة", "بانتظار المستندات", "مكتمل", "مرفوض"];
 const CLR = { "جديد": "#3E7C67", "قيد المعالجة": "#8FB3A5", "بانتظار المستندات": "#C5D8CF", "مكتمل": "#0F4C3A", "مرفوض": "#A32020" };
 const DOCS = ["تعريف بالراتب", "مدد وأجور", "مستندات أخرى", "مستندات أخرى (2)"], DOCL = { "مستندات أخرى": "مُلم", "مستندات أخرى (2)": "مستندات أخرى" };
-let ME = null, STAFF = [], STAFF_OK = false, LAST = {}, SCR = {}, _rs = 0, FILT = { id: null, q: "", s: "" }, _ft = 0, KD = null, LT = 0, MEDIA_ALLOWED = false, TERMS_ACCEPTED = false;
+let ME = null, STAFF = [], STAFF_OK = false, LAST = {}, SCR = {}, _rs = 0, FILT = { id: null, q: "", s: "" }, _ft = 0, KD = null, LT = 0, MEDIA_ALLOWED = false, TERMS_ACCEPTED = false, ELIGIBILITY_ACCEPTED = false;
 const fmt = d => d ? new Date(d).toLocaleString("ar-SA") : "";
 const load = () => '<div class="spin">جارٍ التحميل…</div>';
 const srcList = v => String(v || "").split("|").map(x => x.trim()).filter(Boolean);
 const findC = id => (window._all || []).find(x => x.id === id) || {};
 function toast(m, err) { const d = document.createElement("div"); d.textContent = m; if (err) d.className = "e"; $("#toast").append(d); setTimeout(() => d.remove(), 3500) }
-
-function hideSplash() {
-  const sp = $("#splash");
-  if (sp) {
-    sp.classList.add("off");
-    sp.style.display = "none";
-  }
-}
 
 function initDb() {
   try {
@@ -198,21 +212,32 @@ function initDb() {
 }
 
 function ackNotice() {
-  hideSplash();
   $("#noticeGate").classList.add("hidden");
   $("#consentGate").classList.remove("hidden");
 }
 
-function toggleConsentBtn() {
-  const chk = $("#agreeTerms");
-  const btn = $("#btnConsent");
-  if (btn) btn.disabled = !(chk && chk.checked);
-}
-
-function acceptConsent() {
+function openEligibility() {
   if (!$("#agreeTerms").checked) return;
   TERMS_ACCEPTED = true;
   $("#consentGate").classList.add("hidden");
+  $("#eligibilityGate").classList.remove("hidden");
+}
+
+function updateGates() {
+  const t = $("#agreeTerms");
+  const b1 = $("#btnToEligibility");
+  if (b1) b1.disabled = !(t && t.checked);
+
+  const a = $("#agreeAge");
+  const m = $("#agreeMock");
+  const b2 = $("#btnFinishGates");
+  if (b2) b2.disabled = !(a && a.checked && m && m.checked);
+}
+
+function finishGates() {
+  if (!$("#agreeAge").checked || !$("#agreeMock").checked) return;
+  ELIGIBILITY_ACCEPTED = true;
+  $("#eligibilityGate").classList.add("hidden");
   if (!ME && $("#login")) $("#login").style.display = "block";
   if (!MEDIA_ALLOWED && $("#permBanner")) $("#permBanner").classList.add("show");
 }
@@ -223,15 +248,12 @@ function setMediaPermission(allowed) {
   toast(MEDIA_ALLOWED ? "تم منح السماح للصور والملفات" : "يمكنك منح السماح للصور والملفات في أي وقت", !MEDIA_ALLOWED);
 }
 
-hideSplash();
 document.addEventListener("DOMContentLoaded", () => {
-  hideSplash();
   initDb();
+  updateGates();
 });
 window.addEventListener("load", () => {
-  hideSplash();
   initDb();
 });
-setTimeout(hideSplash, 200);
 </script>
 </body></html>
