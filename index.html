@@ -93,7 +93,7 @@ header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{pad
 <div id="lock"><div><h1>تم حظرك مؤقتاً</h1><p>تجاوزت عدد المحاولات المسموحة للرقم الموحد</p><p>الوقت المتبقي للمحاولة من جديد</p><div id="lk">00:00</div></div></div>
 <div id="login"><div class="card" id="lbox"></div></div>
 <div id="app">
-<header><span class="brand" id="brand"></span><span class="sp"></span><span class="tag" id="mode"></span><button class="btn o sm" onclick="stage2()">تغيير الوضع</button><button class="btn o sm" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
+<header><span class="brand" id="brand"></span><span class="sp"></span><span class="tag" id="mode"></span><button class="btn o sm" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
 <main id="view"></main></div>
 
 <script>
@@ -198,61 +198,41 @@ async function boot() {
   const { data: { session } } = await db.auth.getSession(); if (!session) return stage1();
   const { data, error } = await db.from("crm_employees").select("id,is_active").eq("auth_user_id", session.user.id).maybeSingle();
   if (error || !data || !data.is_active) { await db.auth.signOut(); toast("تعذر فتح الجلسة، أعد الدخول", 1); return stage1() }
-  ME = data; let w = null; try { w = sessionStorage.getItem("crm_who") } catch (e) { }
-  if (w) { try { const s = (await getStaff(true)).find(x => x.id === w); if (s) return enter(true, s) } catch (e) { } }
-  stage2();
+  ME = data; let st = null;
+  try { const w = sessionStorage.getItem("crm_who"); if (w) st = (await getStaff(true)).find(x => x.id === w) } catch (e) { }
+  setMode(!!st, st || null);
+  $("#login").style.display = "none"; $("#app").style.display = "block";
+  $("#nav").innerHTML = [["home", "الرئيسية"], ["employees", "الموظفين"], ["stats", "الإحصائيات"]].map(([k, v]) => `<button data-k="${k}" onclick="go('${k}')">${v}</button>`).join("");
+  route(); setTimeout(hideSplash, 600);
 }
-// ---------- وضع العرض / دخول الموظف ----------
-function stage2() {
-  hideSplash(); $("#login").style.display = "block"; $("#app").style.display = "none";
-  $("#lbox").innerHTML = `<h2 style="text-align:center">المباني العالمية</h2><p style="text-align:center"><small>اختر طريقة الدخول</small></p><button class="btn o w" id="m1">عرض الملف الشخصي (قراءة فقط)</button><br><br><button class="btn w" id="m2">دخول الموظف</button>`;
-  $("#m1").onclick = () => enter(false, null); $("#m2").onclick = empPick;
-}
-function enter(can, st) {
+// ---------- وضع العرض / دخول الموظف (من صفحة الموظف) ----------
+let SHOWN = null;
+function setMode(can, st) {
   CAN = can; WHO = st; document.body.classList.toggle("ro", !can);
   try { can ? sessionStorage.setItem("crm_who", st.id) : sessionStorage.removeItem("crm_who") } catch (e) { }
   $("#mode").textContent = can ? "موظف: " + st.full_name : "عرض فقط";
-  $("#login").style.display = "none"; $("#app").style.display = "block";
-  $("#nav").innerHTML = [["home", "الرئيسية"], ["employees", "الموظفين"], ["stats", "الإحصائيات"]].map(([k, v]) => `<button data-k="${k}" onclick="go('${k}')">${v}</button>`).join("");
-  location.hash = "#/home"; route(); setTimeout(hideSplash, 600);
 }
-async function empPick() {
-  const list = await run(() => getStaff(true)); if (!list) return;
-  if (!list.length) return firstEmp();
-  $("#lbox").innerHTML = `<h2 style="text-align:center">دخول الموظف</h2><label>الموظف</label><select id="es">${list.map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join("")}</select><br><br><button class="btn w" id="ec">متابعة</button><br><br><button class="btn o w" onclick="stage2()">رجوع</button>`;
-  $("#ec").onclick = async () => {
-    const st = list.find(x => x.id === $("#es").value);
-    const has = await run(async () => { const { data, error } = await db.rpc("crm_staff_has_pw", { p_staff: st.id }); if (error) throw error; return data });
-    if (has !== undefined) empPw(st, has);
-  };
-}
-function empPw(st, has) {
-  $("#lbox").innerHTML = `<h2 style="text-align:center">${esc(st.full_name)}</h2><p style="text-align:center"><small>${has ? "أدخل كلمة المرور" : "هذا الحساب بدون كلمة مرور، أنشئ كلمة مرور الآن (مرة واحدة)"}</small></p><label>كلمة المرور</label><input id="p1" type="password" autocomplete="${has ? "current-password" : "new-password"}">${has ? "" : '<label>تأكيد كلمة المرور</label><input id="p2" type="password" autocomplete="new-password">'}<br><br><button class="btn w" id="ok">${has ? "دخول" : "حفظ ودخول"}</button><br><br><button class="btn o w" onclick="empPick()">رجوع</button>`;
+function empOut() { setMode(false, null); route() }
+async function empAuth(id) {
+  const st = STAFF.find(x => x.id === id); if (!st) return;
+  const has = await run(async () => { const { data, error } = await db.rpc("crm_staff_has_pw", { p_staff: id }); if (error) throw error; return data });
+  if (has === undefined) return;
+  modal(`<h3>دخول الموظف: ${esc(st.full_name)}</h3><p><small>${has ? "أدخل كلمة المرور" : "هذا الحساب بدون كلمة مرور، أنشئ كلمة مرور الآن (مرة واحدة)"}</small></p><label>كلمة المرور</label><input id="p1" type="password" autocomplete="${has ? "current-password" : "new-password"}">${has ? "" : '<label>تأكيد كلمة المرور</label><input id="p2" type="password" autocomplete="new-password">'}<br><br><div class="bar"><button class="btn" id="ok">${has ? "دخول" : "حفظ ودخول"}</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
   const go = () => run(async () => {
     const p = $("#p1").value;
     if (!has) {
       if (p.length < 4) return toast("كلمة المرور 4 أحرف على الأقل", 1);
       if (p !== $("#p2").value) return toast("كلمتا المرور غير متطابقتين", 1);
-      const { data, error } = await db.rpc("crm_staff_set_pw", { p_staff: st.id, p_pw: p }); if (error) return toast(error.message, 1);
+      const { data, error } = await db.rpc("crm_staff_set_pw", { p_staff: id, p_pw: p }); if (error) return toast(error.message, 1);
       if (!data) return toast("تعذر إنشاء كلمة المرور", 1);
-      return enter(true, st);
+    } else {
+      const { data, error } = await db.rpc("crm_staff_check_pw", { p_staff: id, p_pw: p }); if (error) return toast(error.message, 1);
+      if (!data.ok) return toast(data.reason === "locked" ? "تم القفل مؤقتاً، حاول بعد " + Math.ceil(data.wait / 60) + " دقيقة" : "كلمة المرور غير صحيحة", 1);
     }
-    const { data, error } = await db.rpc("crm_staff_check_pw", { p_staff: st.id, p_pw: p }); if (error) return toast(error.message, 1);
-    if (data.ok) return enter(true, st);
-    toast(data.reason === "locked" ? "تم القفل مؤقتاً، حاول بعد " + Math.ceil(data.wait / 60) + " دقيقة" : "كلمة المرور غير صحيحة", 1);
+    closeM(); setMode(true, st); toast("تم دخول الموظف"); _rs = window.scrollY; route();
   });
   $("#ok").onclick = go; $("#p1").focus();
-  ["p1", "p2"].forEach(i => { const e = $("#" + i); if (e) e.onkeydown = ev => { if (ev.key === "Enter") go() } });
-}
-function firstEmp() {
-  $("#lbox").innerHTML = `<h2 style="text-align:center">إنشاء أول موظف</h2><label>اسم الموظف</label><input id="n1" autocomplete="off"><label>كلمة المرور</label><input id="p1" type="password" autocomplete="new-password"><br><br><button class="btn w" id="ok">إنشاء ودخول</button><br><br><button class="btn o w" onclick="stage2()">رجوع</button>`;
-  $("#ok").onclick = () => run(async () => {
-    const n = $("#n1").value.trim(), p = $("#p1").value;
-    if (!n) return toast("اكتب اسم الموظف", 1); if (p.length < 4) return toast("كلمة المرور 4 أحرف على الأقل", 1);
-    const r = await db.from("crm_staff").insert({ full_name: n }).select("*").single(); if (r.error) return toast(r.error.message, 1);
-    const { error } = await db.rpc("crm_staff_set_pw", { p_staff: r.data.id, p_pw: p }); if (error) return toast(error.message, 1);
-    STAFF_OK = false; enter(true, r.data);
-  });
+  ["p1", "p2"].forEach(k => { const e = $("#" + k); if (e) e.onkeydown = ev => { if (ev.key === "Enter") go() } });
 }
 
 // ---------- التنقل (كل قسم يتذكر آخر صفحة وموضع التمرير) ----------
@@ -472,10 +452,10 @@ function upDoc(cid, i, file) {
 async function employees() {
   const [st, { data: cl, error }] = await Promise.all([getStaff(), db.from("crm_clients").select("staff_id")]); if (error) throw error;
   const cnt = {}; (cl || []).forEach(c => cnt[c.staff_id] = (cnt[c.staff_id] || 0) + 1);
-  $("#view").innerHTML = `<div class="bar"><h2>الموظفون</h2><span class="sp"></span><button class="btn ed" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<a class="card tile" href="#/employee/${e.id}"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cnt[e.id] || 0}</small><div class="act"><span class="btn o w">فتح صفحة الموظف</span></div></a>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
+  $("#view").innerHTML = `<div class="bar"><h2>الموظفون</h2><span class="sp"></span><button class="btn${st.length ? " ed" : ""}" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<a class="card tile" href="#/employee/${e.id}"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cnt[e.id] || 0}</small><div class="act"><span class="btn o w">فتح صفحة الموظف</span></div></a>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
 }
 function addEmp() {
-  if (!CAN) return denied();
+  if (!CAN && STAFF.length) return denied();
   modal(`<h3>موظف جديد</h3><label>اسم الموظف</label><input id="e1" autocomplete="off"><br><br><div class="bar"><button class="btn" id="sv">إضافة</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
   $("#e1").focus();
   const save = () => {
@@ -515,11 +495,12 @@ function setS(s) { FILT.s = FILT.s === s ? "" : s; updList() }
 async function empPage(id) {
   const [st, mine] = await Promise.all([getStaff(), getClients(id)]); const e = st.find(x => x.id === id);
   if (!e) { $("#view").innerHTML = '<div class="card">الموظف غير موجود</div>'; return }
+  if (!CAN && SHOWN !== id) { $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a></div><div class="card"><h2>${esc(e.full_name)}</h2><p><small>اختر طريقة الدخول</small></p><div class="bar"><button class="btn o" onclick="SHOWN='${id}';route()">عرض الملف الشخصي</button><button class="btn" onclick="empAuth('${id}')">دخول الموظف</button></div></div>`; return }
   if (FILT.id !== id) FILT = { id, q: "", s: "" };
   const n = s => mine.filter(c => c.status === s).length;
   window._cur = mine;
   $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a><span class="ed" style="display:flex;gap:6px"><button class="btn o sm" title="تعديل الموظف" aria-label="تعديل الموظف" onclick="editEmp('${id}')">✏️</button><button class="btn d sm" onclick="delEmp('${id}')">حذف الموظف</button></span></div>
-  <div class="card"><div class="bar"><h2>${esc(e.full_name)}</h2><span class="sp"></span><button class="btn ed" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn o" onclick="exportXlsx(window._cur,'clients-employee')">تصدير Excel</button></div>
+  <div class="card"><div class="bar"><h2>${esc(e.full_name)}</h2><span class="sp"></span>${CAN ? '<button class="btn o" onclick="empOut()">خروج الموظف</button>' : `<button class="btn" onclick="empAuth('${id}')">دخول الموظف</button>`}<button class="btn ed" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn o" onclick="exportXlsx(window._cur,'clients-employee')">تصدير Excel</button></div>
   <div class="grid" style="margin:0"><div class="card stat" style="margin:0"><b>${mine.length}</b><span>إجمالي العملاء</span></div>${STATUS.map(s => `<button type="button" class="card stat" data-s="${s}" style="margin:0" onclick="setS('${s}')" title="تصفية حسب الحالة"><b style="color:${CLR[s]}">${n(s)}</b><span>${s}</span></button>`).join("")}</div></div>
   <div class="card"><div class="fbar noprint"><div class="q"><input id="fq" type="search" inputmode="search" placeholder="بحث بالاسم أو الهوية أو الجوال أو الوسيط" aria-label="بحث" autocomplete="off" value="${esc(FILT.q)}"></div><select id="fs" aria-label="تصفية الحالة"><option value="">كل الحالات</option>${STATUS.map(s => `<option ${s === FILT.s ? "selected" : ""}>${s}</option>`).join("")}</select><small id="cnt"></small></div><div id="cl"></div></div>`;
   $("#fq").oninput = ev => { FILT.q = ev.target.value; clearTimeout(_ft); _ft = setTimeout(updList, 120) };
