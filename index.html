@@ -461,7 +461,7 @@ function upDoc(cid, i, file) {
 async function employees() {
   const [st, { data: cl, error }] = await Promise.all([getStaff(), db.from("crm_clients").select("staff_id")]); if (error) throw error;
   const cnt = {}; (cl || []).forEach(c => cnt[c.staff_id] = (cnt[c.staff_id] || 0) + 1);
-  $("#view").innerHTML = `<div class="hd"><h2>الموظفون</h2><button class="btn" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<div class="card tile emp"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cnt[e.id] || 0}</small><div class="act two"><button type="button" class="btn o" onclick="viewEmp('${e.id}')">عرض الملف</button><button type="button" class="btn" onclick="empAuth('${e.id}')">دخول الموظف</button></div></div>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
+  $("#view").innerHTML = `<div class="hd"><h2>الموظفون</h2><button class="btn" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<div class="card tile emp"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cnt[e.id] || 0}</small><div class="act"><button type="button" class="btn w" onclick="empAuth('${e.id}')">دخول الموظف</button></div></div>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
 }
 function addEmp() {
   modal(`<h3>موظف جديد</h3><label>اسم الموظف</label><input id="e1" autocomplete="off"><br><br><div class="bar"><button class="btn" id="sv">إضافة</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
@@ -504,7 +504,7 @@ async function empPage(id) {
   const [st, mine] = await Promise.all([getStaff(), getClients(id)]); const e = st.find(x => x.id === id);
   if (!e) { $("#view").innerHTML = '<div class="card">الموظف غير موجود</div>'; return }
   applyMode(id);
-  if (!CAN && SHOWN !== id) { $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a></div><div class="card"><h2>${esc(e.full_name)}</h2><p><small>اختر طريقة الدخول</small></p><div class="bar"><button class="btn o" onclick="SHOWN='${id}';route()">عرض الملف الشخصي</button><button class="btn" onclick="empAuth('${id}')">دخول الموظف</button></div></div>`; return }
+  if (!CAN) { $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a></div><div class="card"><h2>${esc(e.full_name)}</h2><p><small>سجّل دخول الموظف لفتح ملفه</small></p><div class="bar"><button class="btn" onclick="empAuth('${id}')">دخول الموظف</button></div></div>`; return }
   if (FILT.id !== id) FILT = { id, q: "", s: "" };
   const n = s => mine.filter(c => c.status === s).length;
   window._cur = mine;
