@@ -37,6 +37,7 @@ main{max-width:1200px;margin:0 auto;padding:var(--sp)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.bar>*{flex:1;min-width:130px}.bar>.btn,.bar>h2{flex:0 0 auto;min-width:0}.bar>.sp{flex:1;min-width:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.hd .btn{flex:0 0 auto;white-space:nowrap}
 .cards{display:grid;gap:var(--sp);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .tile{border-right:5px solid var(--g);min-height:120px;display:flex;flex-direction:column;gap:6px;margin:0;cursor:pointer;text-decoration:none;color:var(--t);transition:box-shadow .15s,transform .15s}
 .tile:hover{box-shadow:var(--sh2);transform:translateY(-1px)}.tile .n{font-size:19px;font-weight:700;color:var(--g)}.tile .act{margin-top:auto;padding-top:8px}
@@ -120,7 +121,7 @@ const srcList = v => String(v || "").split("|").map(x => x.trim()).filter(Boolea
 const findC = id => (window._all || []).find(x => x.id === id) || {};
 function toast(m, err) { const d = document.createElement("div"); d.textContent = m; if (err) d.className = "e"; $("#toast").append(d); setTimeout(() => d.remove(), 3500) }
 
-const denied = () => toast("وضع العرض فقط: ادخل كموظف بكلمة المرور للتعديل", 1);
+const denied = () => toast("ادخل كموظف بكلمة المرور للتعديل", 1);
 // ---------- الشعار (محذوف) ----------
 const logoHTML = () => "";
 $("#brand").innerHTML = logoHTML(46) + '<span>المباني العالمية</span>';
@@ -195,30 +196,34 @@ function stage1() {
   $("#b1").onclick = go; draw();
 }
 function askLogout() { modal(`<h3>تسجيل الخروج</h3><p>هل تريد الخروج من المباني العالمية؟</p><div class="bar"><button class="btn d" onclick="logout()">نعم، خروج</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`) }
-async function logout() { try { sessionStorage.removeItem("crm_who") } catch (e) { } await db.auth.signOut(); location.hash = ""; location.reload() }
+async function logout() { await db.auth.signOut(); location.hash = ""; location.reload() }
 async function boot() {
   const { data: { session } } = await db.auth.getSession(); if (!session) return stage1();
   const { data, error } = await db.from("crm_employees").select("id,is_active").eq("auth_user_id", session.user.id).maybeSingle();
   if (error || !data || !data.is_active) { await db.auth.signOut(); toast("تعذر فتح الجلسة، أعد الدخول", 1); return stage1() }
-  ME = data; let st = null;
-  try { const w = sessionStorage.getItem("crm_who"); if (w) st = (await getStaff(true)).find(x => x.id === w) } catch (e) { }
-  setMode(!!st, st || null);
+  ME = data; applyMode(null);
   $("#login").style.display = "none"; $("#app").style.display = "block";
   $("#nav").innerHTML = [["home", "الرئيسية"], ["employees", "الموظفين"], ["stats", "الإحصائيات"]].map(([k, v]) => `<button data-k="${k}" onclick="go('${k}')">${v}</button>`).join("");
   route(); setTimeout(hideSplash, 600);
 }
 // ---------- وضع العرض / دخول الموظف ----------
 let SHOWN = null;
-function setMode(can, st) {
-  CAN = can; WHO = st; document.body.classList.toggle("ro", !can);
-  try { can ? sessionStorage.setItem("crm_who", st.id) : sessionStorage.removeItem("crm_who") } catch (e) { }
-  $("#mode").textContent = can ? "موظف: " + st.full_name : ""; $("#mode").style.display = can ? "" : "none";
+let UNL = new Set();
+try { UNL = new Set(JSON.parse(localStorage.getItem("crm_unl") || "[]")) } catch (e) { }
+const saveUnl = () => { try { localStorage.setItem("crm_unl", JSON.stringify([...UNL])) } catch (e) { } };
+// الصلاحية مرتبطة بالموظف نفسه: تعديل عملاء الموظف فقط إذا كان مفتوحاً على هذا الجهاز
+function applyMode(sid) {
+  const st = sid && UNL.has(sid) ? STAFF.find(x => x.id === sid) : null;
+  CAN = !!st; WHO = st || null; document.body.classList.toggle("ro", !CAN);
+  $("#mode").textContent = st ? "موظف: " + st.full_name : ""; $("#mode").style.display = st ? "" : "none";
 }
-function empOut() { setMode(false, null); route() }
+function enterEmp(id) { if (location.hash !== "#/employee/" + id) location.hash = "#/employee/" + id; else { _rs = window.scrollY; route() } }
+function empOut(id) { UNL.delete(id); saveUnl(); SHOWN = null; route() }
 function viewEmp(id) { SHOWN = id; location.hash = "#/employee/" + id }
 async function empAuth(id) {
   if (!STAFF_OK) { try { await getStaff() } catch (e) { return toast(e.message, 1) } }
   const st = STAFF.find(x => x.id === id); if (!st) return;
+  if (UNL.has(id)) return enterEmp(id);
   const has = await run(async () => { const { data, error } = await db.rpc("crm_staff_has_pw", { p_staff: id }); if (error) throw error; return data });
   if (has === undefined) return;
   modal(`<h3>دخول الموظف: ${esc(st.full_name)}</h3><p><small>${has ? "أدخل كلمة المرور" : "هذا الحساب بدون كلمة مرور، أنشئ كلمة مرور الآن (مرة واحدة)"}</small></p><label>كلمة المرور</label><input id="p1" type="password" autocomplete="${has ? "current-password" : "new-password"}">${has ? "" : '<label>تأكيد كلمة المرور</label><input id="p2" type="password" autocomplete="new-password">'}<br><br><div class="bar"><button class="btn" id="ok">${has ? "دخول" : "حفظ ودخول"}</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
@@ -233,8 +238,7 @@ async function empAuth(id) {
       const { data, error } = await db.rpc("crm_staff_check_pw", { p_staff: id, p_pw: p }); if (error) return toast(error.message, 1);
       if (!data.ok) return toast(data.reason === "locked" ? "تم القفل مؤقتاً، حاول بعد " + Math.ceil(data.wait / 60) + " دقيقة" : "كلمة المرور غير صحيحة", 1);
     }
-    closeM(); setMode(true, st); toast("تم دخول الموظف");
-    if (location.hash !== "#/employee/" + id) location.hash = "#/employee/" + id; else { _rs = window.scrollY; route() }
+    closeM(); UNL.add(id); saveUnl(); toast("تم دخول الموظف"); enterEmp(id);
   });
   $("#ok").onclick = go; $("#p1").focus();
   ["p1", "p2"].forEach(k => { const e = $("#" + k); if (e) e.onkeydown = ev => { if (ev.key === "Enter") go() } });
@@ -253,7 +257,7 @@ window.onhashchange = () => ME && route();
 function route() {
   const p = location.hash.replace("#/", "").split("/"), k = p[0] || "home";
   LAST[tabOf(location.hash)] = location.hash || "#/home";
-  const tab = tabOf(location.hash);
+  const tab = tabOf(location.hash); applyMode(null);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === tab));
   const f = { home, stats, employees, employee: empPage, client: profile }[k] || home;
   $("#view").innerHTML = load(); window.scrollTo(0, 0);
@@ -420,7 +424,7 @@ function finSave() {
 async function profile(id) {
   const [, { data: c }, { data: d0 }] = await Promise.all([getStaff(), db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id)]);
   if (!c) { $("#view").innerHTML = '<div class="card">العميل غير موجود</div>'; return }
-  const ds = d0 || []; window._all = [c];
+  const ds = d0 || []; window._all = [c]; applyMode(c.staff_id);
   const row = (a, b) => b ? `<div><small>${a}</small><div>${esc(b)}</div></div>` : "";
   $("#view").innerHTML = `<div class="top noprint"><a href="#/${c.staff_id ? "employee/" + c.staff_id : "employees"}">← رجوع</a></div>
   <div class="card"><div class="pronly">${logoHTML(80)}<h2>تقرير العميل — المباني العالمية</h2><small>${esc(fmt(new Date()))}</small></div>
@@ -457,7 +461,7 @@ function upDoc(cid, i, file) {
 async function employees() {
   const [st, { data: cl, error }] = await Promise.all([getStaff(), db.from("crm_clients").select("staff_id")]); if (error) throw error;
   const cnt = {}; (cl || []).forEach(c => cnt[c.staff_id] = (cnt[c.staff_id] || 0) + 1);
-  $("#view").innerHTML = `<div class="bar"><h2>الموظفون</h2><span class="sp"></span><button class="btn" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<div class="card tile emp"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cnt[e.id] || 0}</small><div class="act two"><button type="button" class="btn o" onclick="viewEmp('${e.id}')">عرض الملف</button><button type="button" class="btn" onclick="empAuth('${e.id}')">دخول الموظف</button></div></div>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
+  $("#view").innerHTML = `<div class="hd"><h2>الموظفون</h2><button class="btn" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<div class="card tile emp"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cnt[e.id] || 0}</small><div class="act two"><button type="button" class="btn o" onclick="viewEmp('${e.id}')">عرض الملف</button><button type="button" class="btn" onclick="empAuth('${e.id}')">دخول الموظف</button></div></div>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
 }
 function addEmp() {
   modal(`<h3>موظف جديد</h3><label>اسم الموظف</label><input id="e1" autocomplete="off"><br><br><div class="bar"><button class="btn" id="sv">إضافة</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
@@ -499,12 +503,13 @@ function setS(s) { FILT.s = FILT.s === s ? "" : s; updList() }
 async function empPage(id) {
   const [st, mine] = await Promise.all([getStaff(), getClients(id)]); const e = st.find(x => x.id === id);
   if (!e) { $("#view").innerHTML = '<div class="card">الموظف غير موجود</div>'; return }
+  applyMode(id);
   if (!CAN && SHOWN !== id) { $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a></div><div class="card"><h2>${esc(e.full_name)}</h2><p><small>اختر طريقة الدخول</small></p><div class="bar"><button class="btn o" onclick="SHOWN='${id}';route()">عرض الملف الشخصي</button><button class="btn" onclick="empAuth('${id}')">دخول الموظف</button></div></div>`; return }
   if (FILT.id !== id) FILT = { id, q: "", s: "" };
   const n = s => mine.filter(c => c.status === s).length;
   window._cur = mine;
   $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a><span class="ed" style="display:flex;gap:6px"><button class="btn o sm" title="تعديل الموظف" aria-label="تعديل الموظف" onclick="editEmp('${id}')">✏️</button><button class="btn d sm" onclick="delEmp('${id}')">حذف الموظف</button></span></div>
-  <div class="card"><div class="bar"><h2>${esc(e.full_name)}</h2><span class="sp"></span>${CAN ? '<button class="btn o" onclick="empOut()">خروج الموظف</button>' : `<button class="btn" onclick="empAuth('${id}')">دخول الموظف</button>`}<button class="btn ed" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn o" onclick="exportXlsx(window._cur,'clients-employee')">تصدير Excel</button></div>
+  <div class="card"><div class="bar"><h2>${esc(e.full_name)}</h2><span class="sp"></span>${CAN ? `<button class="btn o" onclick="empOut('${id}')">خروج الموظف</button>` : `<button class="btn" onclick="empAuth('${id}')">دخول الموظف</button>`}<button class="btn ed" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn o" onclick="exportXlsx(window._cur,'clients-employee')">تصدير Excel</button></div>
   <div class="grid" style="margin:0"><div class="card stat" style="margin:0"><b>${mine.length}</b><span>إجمالي العملاء</span></div>${STATUS.map(s => `<button type="button" class="card stat" data-s="${s}" style="margin:0" onclick="setS('${s}')" title="تصفية حسب الحالة"><b style="color:${CLR[s]}">${n(s)}</b><span>${s}</span></button>`).join("")}</div></div>
   <div class="card"><div class="fbar noprint"><div class="q"><input id="fq" type="search" inputmode="search" placeholder="بحث بالاسم أو الهوية أو الجوال أو الوسيط" aria-label="بحث" autocomplete="off" value="${esc(FILT.q)}"></div><select id="fs" aria-label="تصفية الحالة"><option value="">كل الحالات</option>${STATUS.map(s => `<option ${s === FILT.s ? "selected" : ""}>${s}</option>`).join("")}</select><small id="cnt"></small></div><div id="cl"></div></div>`;
   $("#fq").oninput = ev => { FILT.q = ev.target.value; clearTimeout(_ft); _ft = setTimeout(updList, 120) };
@@ -531,7 +536,7 @@ function delEmp(id) {
       }
       const { data, error } = await db.from("crm_staff").delete().eq("id", id).select("id"); if (error) return toast(error.message, 1);
       if (!data || !data.length) return toast("تعذر حذف الموظف: تحقق من صلاحية الحذف (RLS)", 1);
-      log("حذف موظف", `${e.full_name} (${ids.length} عميل)`); STAFF_OK = false; toast("تم حذف الموظف وعملائه"); location.hash = "#/employees";
+      log("حذف موظف", `${e.full_name} (${ids.length} عميل)`); UNL.delete(id); saveUnl(); STAFF_OK = false; toast("تم حذف الموظف وعملائه"); location.hash = "#/employees";
     }) };
   };
 }
