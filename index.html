@@ -64,6 +64,7 @@ main{max-width:1200px;margin:0 auto;padding:var(--sp)}
 body.offline #off{display:block}body.offline header{top:42px}
 #splash{position:fixed;inset:0;background:#fff;z-index:400;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .35s}#splash.off{opacity:0;pointer-events:none}
 #splash .sb{width:150px;height:4px;background:var(--gl);border-radius:4px;overflow:hidden;margin:22px auto 10px}#splash .sb:after{content:"";display:block;height:100%;width:40%;background:var(--g);border-radius:4px;animation:slide 1.1s ease-in-out infinite}@keyframes slide{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}#splash p{margin:0;color:var(--m);font-size:14px}
+.fin input[readonly]{background:#F1F5F3;font-weight:700;color:var(--g)}.fin td input{min-width:110px}
 @media(max-width:900px){.cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 @media(max-width:640px){
 :root{--sp:12px}
@@ -322,6 +323,53 @@ function editClient(id, staffId) {
   };
 }
 
+// ---------- التمويل العقاري (يظهر في صفحة العميل عند حالة: بانتظار المستندات) ----------
+const FIN_ST = "بانتظار المستندات";
+const FIN_KINDS = { current: "الالتزامات والأقساط الحالية", paid: "الالتزامات التي سيتم سدادها", newItems: "الالتزامات والأقساط الجديدة" };
+const money = n => (Number(n) || 0).toLocaleString("ar-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ر.س";
+let FIN = null, FINID = null;
+const finCalc = () => { const f = +FIN.finance || 0, r = (+FIN.rate || 10) / 100, p = f > 0 ? f / (1 - r) : 0; return { price: p, down: p ? Math.max(0, p - f) : 0, tax: p * .05 } };
+const finSum = (k, key) => FIN[k].reduce((a, x) => a + (+x[key] || 0), 0);
+async function finInit(cid) {
+  FINID = cid;
+  const { data, error } = await db.from("crm_client_finance").select("data").eq("client_id", cid).maybeSingle();
+  const el = $("#fin"); if (!el) return;
+  if (error) { el.innerHTML = "<small>تعذر تحميل بيانات التمويل: " + esc(error.message) + "</small>"; return }
+  const d = data?.data || {};
+  FIN = { bank: "", finance: "", settlements: 0, liquidity: 0, rate: 10, ...d, current: d.current || [], paid: d.paid || [], newItems: d.newItems || [] };
+  finDraw();
+}
+function finDraw() {
+  const el = $("#fin"); if (!el) return;
+  const fld = (k, l, t = "number") => `<div><label>${l}</label><input type="${t}" ${t === "number" ? 'min="0" step="0.01"' : ""} value="${esc(FIN[k])}" oninput="finSet('${k}',this.value)"></div>`;
+  const ro = (id, l) => `<div><label>${l}</label><input id="${id}" readonly></div>`;
+  const cell = (k, i, key, v, t) => `<td><input type="${t}" ${t === "number" ? 'min="0"' : ""} value="${esc(v)}" onchange="finItem('${k}',${i},'${key}',this.value)"></td>`;
+  const tbl = k => `<h3 style="margin-top:16px">${FIN_KINDS[k]}</h3><div class="tw"><table><tr><th>الجهة / اسم الالتزام</th><th>نوع الالتزام</th><th>المبلغ</th><th>القسط الشهري</th><th>المتبقي</th><th class="noprint"></th></tr>${FIN[k].map((x, i) => `<tr>${cell(k, i, "name", x.name, "text")}${cell(k, i, "type", x.type, "text")}${cell(k, i, "amount", x.amount || 0, "number")}${cell(k, i, "installment", x.installment || 0, "number")}${cell(k, i, "remaining", x.remaining || 0, "number")}<td class="noprint"><button type="button" class="btn d sm" onclick="finDel('${k}',${i})">×</button></td></tr>`).join("") || '<tr><td colspan="6"><small>لا توجد التزامات مضافة</small></td></tr>'}</table></div><button type="button" class="btn o sm noprint" onclick="finAdd('${k}')">+ إضافة التزام</button>`;
+  el.innerHTML = `<div class="bar"><h2>التمويل العقاري</h2><span class="tag">${FIN_ST}</span></div>
+  <div class="grid">${fld("bank", "الجهة التمويلية", "text")}${fld("finance", "مبلغ التمويل (ريال)")}${fld("settlements", "سدادات العميل (ريال)")}${fld("liquidity", "سيولة العميل (ريال)")}<div><label>نسبة عرض السعر</label><select onchange="finSet('rate',this.value)"><option value="10" ${+FIN.rate === 10 ? "selected" : ""}>10%</option><option value="30" ${+FIN.rate === 30 ? "selected" : ""}>30%</option></select></div>${ro("fp", "عرض السعر (ريال)")}${ro("fd", "الدفعة الأولى (ريال)")}${ro("ft", "الضريبة 5% (ريال)")}</div>
+  <small>عرض السعر = مبلغ التمويل ÷ (1 − النسبة)، والدفعة الأولى = عرض السعر − مبلغ التمويل، والضريبة = 5% من عرض السعر.</small>
+  ${tbl("current")}${tbl("paid")}${tbl("newItems")}
+  <h3 style="margin-top:16px">إجماليات الالتزامات والأقساط</h3><div class="grid"><div class="card stat" style="margin:0"><b id="s1"></b><span>إجمالي السدادات (جدول السداد)</span></div><div class="card stat" style="margin:0"><b id="s2"></b><span>إجمالي الأقساط الحالية</span></div><div class="card stat" style="margin:0"><b id="s3"></b><span>إجمالي الأقساط الجديدة</span></div><div class="card stat" style="margin:0"><b id="s4"></b><span>إجمالي مبالغ الالتزامات الجديدة</span></div></div>
+  <div class="bar noprint" style="margin-top:12px"><button type="button" class="btn" onclick="finSave()">حفظ بيانات التمويل</button></div>`;
+  finRefresh();
+}
+function finRefresh() {
+  const c = finCalc(), set = (id, v) => { const e = $("#" + id); if (e) e.tagName === "INPUT" ? e.value = v : e.textContent = v };
+  set("fp", c.price ? c.price.toFixed(2) : ""); set("fd", c.price ? c.down.toFixed(2) : ""); set("ft", c.price ? c.tax.toFixed(2) : "");
+  set("s1", money(finSum("paid", "amount"))); set("s2", money(finSum("current", "installment"))); set("s3", money(finSum("newItems", "installment"))); set("s4", money(finSum("newItems", "amount")));
+}
+function finSet(k, v) { FIN[k] = v; finRefresh() }
+function finItem(k, i, key, v) { FIN[k][i][key] = key === "name" || key === "type" ? v : (+v || 0); finRefresh() }
+function finAdd(k) { FIN[k].push({ name: "", type: "", amount: 0, installment: 0, remaining: 0 }); finDraw() }
+function finDel(k, i) { FIN[k].splice(i, 1); finDraw() }
+function finSave() {
+  run(async () => {
+    const { error } = await db.from("crm_client_finance").upsert({ client_id: FINID, data: { ...FIN, ...finCalc() }, updated_at: new Date().toISOString() });
+    if (error) return toast(error.message, 1);
+    log("حفظ بيانات التمويل", findC(FINID).full_name || ""); toast("تم حفظ بيانات التمويل");
+  });
+}
+
 // ---------- صفحة العميل (هي نفسها التقرير القابل للطباعة) ----------
 async function profile(id) {
   const [, { data: c }, { data: d0 }] = await Promise.all([getStaff(), db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id)]);
@@ -333,7 +381,9 @@ async function profile(id) {
   <div class="bar"><h2>${esc(c.full_name)} <span class="tag">${esc(c.status)}</span></h2></div>
   <div class="bar noprint"><button class="btn" onclick="window.print()">طباعة التقرير</button><button class="btn o" onclick="exportXlsx([findC('${c.id}')],'client')">تصدير Excel</button></div>
   <div class="grid">${row("رقم الهوية", c.national_id)}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("الوسيط", srcList(c.source).join("، "))}${row("تاريخ الإضافة", fmt(c.created_at))}</div>${c.status === "مرفوض" ? `<div class="why"><b>سبب الرفض:</b> ${esc(c.reject_reason) || "—"}</div>` : ""}${c.notes ? `<p><b>ملاحظات:</b> ${esc(c.notes)}</p>` : ""}</div>
+  ${c.status === FIN_ST ? '<div class="card fin" id="fin">' + load() + "</div>" : ""}
   <h3>مستندات العميل</h3><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card" style="margin:0"><h3>${DOCL[t] || t}</h3><div id="pv${i}">${d ? "…" : '<small>لا يوجد ملف</small>'}</div>${d ? `<div class="pdfn">${esc(d.file_name)}</div><small>${fmt(d.uploaded_at)}</small>` : ""}<div class="bar noprint" style="margin:8px 0 0"><label class="btn" style="margin:0">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}',${i},this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('crm-client-docs','${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
+  if (c.status === FIN_ST) finInit(id);
   const found = DOCS.map((t, i) => [i, ds.find(x => x.doc_type === t)]).filter(x => x[1]);
   if (!found.length) return;
   const { data: urls } = await db.storage.from("crm-client-docs").createSignedUrls(found.map(x => x[1].file_path), 600);
