@@ -574,44 +574,17 @@ async function openAdmin() {
   if (ADM) { const ok = await run(() => rpc("crm_admin_check", { p_token: ADM })); if (ok === undefined) return; if (ok) return admPanel(); admSet(null) }
   admLogin();
 }
+// دخول الأدمن برمز موحد واحد (التحقق يتم في السيرفر عبر الدالة crm_admin_login_code)
 function admLogin() {
-  admShow(`<div class="card" style="max-width:380px;margin:6vh auto"><h2>دخول الأدمن</h2><label>رقم الجوال</label><input id="ap" type="tel" dir="ltr" placeholder="05xxxxxxxx" autocomplete="username"><label>كلمة مرور الأدمن</label><input id="aw" type="password" autocomplete="current-password"><br><br><div class="bar"><button class="btn" id="ago">دخول</button><button class="btn o" onclick="admClose()">إغلاق</button></div><button class="btn o w" style="margin-top:8px" onclick="admSetup()">أول مرة؟ فعّل رقمي</button></div>`);
+  admShow(`<div class="card" style="max-width:380px;margin:6vh auto"><h2>دخول الأدمن</h2><label>رمز الأدمن</label><input id="aw" type="password" dir="ltr" autocomplete="current-password"><br><br><div class="bar"><button class="btn" id="ago">دخول</button><button class="btn o" onclick="admClose()">إغلاق</button></div></div>`);
   const go = async () => {
-    const ph = normPhone($("#ap").value); if (!ph) return toast("الرجاء إدخال رقم جوال حقيقي", 1);
-    const r = await run(() => rpc("crm_admin_login", { p_phone: ph, p_pw: $("#aw").value })); if (!r) return;
-    if (!r.ok) return toast(r.reason === "locked" ? "تم القفل مؤقتاً، حاول بعد " + Math.ceil(r.wait / 60) + " دقيقة" : "رقم الجوال أو كلمة المرور غير صحيحة، أو الرقم غير مفعّل", 1);
+    const c = $("#aw").value; if (!c) return toast("أدخل رمز الأدمن", 1);
+    const r = await run(() => rpc("crm_admin_login_code", { p_code: c })); if (!r) return;
+    if (!r.ok) return toast(r.reason === "locked" ? "تم القفل مؤقتاً، حاول بعد " + Math.ceil(r.wait / 60) + " دقيقة" : "رمز الأدمن غير صحيح", 1);
     admSet(r.token); admPanel();
   };
-  $("#ago").onclick = go; $("#ap").focus();
-  ["ap", "aw"].forEach(k => $("#" + k).onkeydown = ev => { if (ev.key === "Enter") go() });
-}
-async function admSetup() {
-  if (!ME) return admShow(`<div class="card" style="max-width:420px;margin:6vh auto"><h2>تفعيل رقم الأدمن</h2><p>للتفعيل أول مرة ادخل أولاً بالرقم الموحد للشركة، ثم اضغط «الأدمن» من أعلى الصفحة واختر «أول مرة؟ فعّل رقمي».</p><button class="btn o w" onclick="admClose()">رجوع</button></div>`);
-  const has = await run(() => rpc("crm_admin_pw_state")); if (has === undefined) return;
-  admShow(`<div class="card" style="max-width:420px;margin:6vh auto"><h2>تفعيل رقم الأدمن</h2><small>تفعّل مرة واحدة فقط، وبعدها يبقى الجهاز مسجّل دخول. سنرسل كود SMS للتأكد من الرقم.</small><label>رقم الجوال</label><input id="ap" type="tel" dir="ltr" placeholder="05xxxxxxxx"><label>${has ? "كلمة مرور الأدمن (التي اختارها أول أدمن)" : "اختر كلمة مرور الأدمن (8 أحرف على الأقل)، ستكون موحدة لكل الأدمن"}</label><input id="aw" type="password" autocomplete="${has ? "current-password" : "new-password"}">${has ? "" : '<label>تأكيد كلمة المرور</label><input id="aw2" type="password" autocomplete="new-password">'}<br><br><div class="bar"><button class="btn" id="asd">إرسال كود التحقق</button><button class="btn o" onclick="admLogin()">رجوع</button></div></div>`);
-  const go = async () => {
-    const ph = normPhone($("#ap").value), pw = $("#aw").value;
-    if (!ph || (ph.startsWith("+966") && !/^\+9665\d{8}$/.test(ph))) return toast("الرجاء إدخال رقم جوال حقيقي", 1);
-    if (!pw) return toast("اكتب كلمة المرور", 1);
-    if (!has) { if (pw.length < 8) return toast("كلمة المرور 8 أحرف على الأقل", 1); if (pw !== $("#aw2").value) return toast("كلمتا المرور غير متطابقتين", 1) }
-    const r = await run(() => admFn({ action: "send", phone: ph })); if (!r) return;
-    if (r.error) return toast(r.error, 1);
-    admCode(ph, pw);
-  };
-  $("#asd").onclick = go; $("#ap").focus();
-  ["ap", "aw", "aw2"].forEach(k => { const e = $("#" + k); if (e) e.onkeydown = ev => { if (ev.key === "Enter") go() } });
-}
-function admCode(ph, pw) {
-  admShow(`<div class="card" style="max-width:420px;margin:6vh auto"><h2>تحقق من الرقم</h2><p>أرسلنا كود التحقق برسالة SMS إلى <b dir="ltr">${esc(ph)}</b></p><label>الكود</label><input id="ac" type="text" inputmode="numeric" dir="ltr" maxlength="8" autocomplete="one-time-code"><br><br><div class="bar"><button class="btn" id="acd">تحقق وتفعيل</button><button class="btn o" id="are">إعادة الإرسال</button><button class="btn o" onclick="admClose()">إلغاء</button></div></div>`);
-  $("#ac").focus();
-  const go = async () => {
-    const c = $("#ac").value.trim(); if (!c) return toast("أدخل الكود", 1);
-    const r = await run(async () => { const x = await admFn({ action: "check", phone: ph, code: c, password: pw }); if (x.error) return x; return { login: await rpc("crm_admin_login", { p_phone: ph, p_pw: pw }) } });
-    if (!r) return; if (r.error) return toast(r.error, 1);
-    if (r.login && r.login.ok) { admSet(r.login.token); toast("تم تفعيل الأدمن"); admPanel() } else { toast("تم التفعيل، سجّل الدخول", 1); admLogin() }
-  };
-  $("#acd").onclick = go; $("#ac").onkeydown = ev => { if (ev.key === "Enter") go() };
-  $("#are").onclick = async () => { const r = await run(() => admFn({ action: "send", phone: ph })); if (!r) return; toast(r.error || "تم إعادة الإرسال", !!r.error) };
+  $("#ago").onclick = go; $("#aw").focus();
+  $("#aw").onkeydown = ev => { if (ev.key === "Enter") go() };
 }
 async function admPanel() {
   const list = await run(() => rpc("crm_admin_staff_list", { p_token: ADM })); if (list === undefined) return;
@@ -620,12 +593,12 @@ async function admPanel() {
   admShow(`<div class="bar"><h2>لوحة الأدمن</h2><span class="sp"></span><button class="btn" onclick="admAdd()">+ إضافة موظف</button><button class="btn o" onclick="admMe()">تغيير كلمة المرور</button><button class="btn o" onclick="admClose()">إغلاق</button><button class="btn d" onclick="admOut()">خروج الأدمن</button></div><div class="cards">${list.map(e => `<div class="card tile emp"><div class="n">${esc(e.full_name)}</div><div><span class="tag">${e.clients} عميل</span> ${e.has_pw ? '<span class="tag">لها كلمة مرور</span>' : '<span class="tag r">بدون كلمة مرور</span>'} ${e.frozen ? '<span class="tag r">مجمّد</span>' : ""}</div><div class="bar" style="margin:8px 0 0"><button class="btn o sm" onclick="admRename('${e.id}')">تعديل الاسم</button><button class="btn o sm" onclick="admPw('${e.id}')">كلمة مرور جديدة</button><button class="btn o sm" onclick="admReset('${e.id}')">تصفير كلمة المرور</button><button class="btn o sm" onclick="admDo('crm_admin_staff_freeze',{p_id:'${e.id}',p_frozen:${!e.frozen}},'${e.frozen ? "تم التفعيل" : "تم التجميد"}')">${e.frozen ? "تفعيل" : "تجميد"}</button><button class="btn d sm" onclick="admDel('${e.id}')">حذف</button></div></div>`).join("") || '<div class="card">لا يوجد موظفون</div>'}</div>`);
 }
 function admMe() {
-  modal(`<h3>تغيير كلمة مرور الأدمن</h3><label>كلمة المرور الحالية</label><input id="m0" type="password" autocomplete="current-password"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="m2" type="password" autocomplete="new-password"><label>تأكيد كلمة المرور الجديدة</label><input id="m3" type="password" autocomplete="new-password"><br><br><div class="bar"><button class="btn" id="sv">حفظ</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
+  modal(`<h3>تغيير رمز الأدمن</h3><label>الرمز الحالي</label><input id="m0" type="password" autocomplete="current-password"><label>الرمز الجديد (6 أحرف على الأقل)</label><input id="m2" type="password" autocomplete="new-password"><label>تأكيد الرمز الجديد</label><input id="m3" type="password" autocomplete="new-password"><br><br><div class="bar"><button class="btn" id="sv">حفظ</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
   $("#sv").onclick = () => {
-    if (!$("#m0").value) return toast("اكتب كلمة المرور الحالية", 1);
-    if ($("#m2").value.length < 8) return toast("كلمة المرور الجديدة 8 أحرف على الأقل", 1);
-    if ($("#m2").value !== $("#m3").value) return toast("كلمتا المرور غير متطابقتين", 1);
-    admDo("crm_admin_pw_change", { p_current: $("#m0").value, p_new: $("#m2").value }, "تم تغيير كلمة المرور");
+    if (!$("#m0").value) return toast("اكتب الرمز الحالي", 1);
+    if ($("#m2").value.length < 6) return toast("الرمز الجديد 6 أحرف على الأقل", 1);
+    if ($("#m2").value !== $("#m3").value) return toast("الرمزان غير متطابقين", 1);
+    admDo("crm_admin_pw_change", { p_current: $("#m0").value, p_new: $("#m2").value }, "تم تغيير الرمز");
   };
 }
 async function admDo(fn, args, msg) {
