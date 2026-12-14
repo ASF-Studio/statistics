@@ -99,7 +99,7 @@ html{touch-action:manipulation}
 <div id="lock"><div><h1>تم حظرك مؤقتاً</h1><p>تجاوزت عدد المحاولات المسموحة للرقم الموحد</p><p>الوقت المتبقي للمحاولة من جديد</p><div id="lk">00:00</div></div></div>
 <div id="login"><div class="card" id="lbox"></div></div>
 <div id="app">
-<header><span class="brand" id="brand"></span><span class="sp"></span><span class="tag" id="mode"></span><button class="btn o sm" onclick="openAdmin()">الأدمن</button><button class="btn o sm" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
+<header><span class="brand" id="brand"></span><span class="sp"></span><span class="tag" id="mode"></span><button class="btn o sm" id="admbtn" onclick="openAdmin()">الأدمن</button><button class="btn o sm" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
 <main id="view"></main></div>
 
 <script>
@@ -224,6 +224,7 @@ function applyMode(sid) {
   CAN = !!st || ADMIN_ON; WHO = st || null; document.body.classList.toggle("ro", !CAN);
   const lbl = ADMIN_ON ? "الأدمن" : st ? "موظف: " + st.full_name : "";
   $("#mode").textContent = lbl; $("#mode").style.display = lbl ? "" : "none";
+  const ab = $("#admbtn"); if (ab) ab.textContent = ADMIN_ON ? "لوحة الأدمن" : "الأدمن";
 }
 function enterEmp(id) { if (location.hash !== "#/employee/" + id) location.hash = "#/employee/" + id; else { _rs = window.scrollY; route() } }
 function empOut(id) { UNL.delete(id); saveUnl(); SHOWN = null; route() }
@@ -565,7 +566,7 @@ const normPhone = v => { let t = String(v || "").replace(/[٠-٩]/g, d => d.char
 const rpc = async (fn, args) => { const { data, error } = await db.rpc(fn, args); if (error) throw error; return data };
 function admSet(t) { ADM = t; ADMIN_ON = !!t; try { t ? localStorage.setItem("crm_adm", t) : localStorage.removeItem("crm_adm") } catch (e) { } if (ME) applyMode(null) }
 function admShow(h) { const a = $("#adm"); a.innerHTML = `<div style="max-width:900px;margin:0 auto;padding:var(--sp);padding-top:calc(var(--sp) + env(safe-area-inset-top))">${h}</div>`; a.style.display = "block"; a.scrollTop = 0 }
-function admClose() { $("#adm").style.display = "none"; if (location.hash === "#/admin") location.hash = ME ? "#/home" : ""; else if (ME) route() }
+function admClose() { $("#adm").style.display = "none"; if (location.hash === "#/admin") location.hash = ME ? "#/employees" : ""; else if (ME) route() }
 async function admOut() { try { await rpc("crm_admin_logout", { p_token: ADM }) } catch (e) { } admSet(null); admClose() }
 async function admFn(body) {
   const { data: { session } } = await db.auth.getSession();
@@ -587,7 +588,8 @@ function admLogin() {
     const c = $("#aw").value.trim(); if (!c) return toast("أدخل رمز الأدمن", 1);
     const r = await run(() => rpc("crm_admin_login_code", { p_code: c })); if (!r) return;
     if (!r.ok) return toast(r.reason === "locked" ? "تم القفل مؤقتاً، حاول بعد " + Math.ceil(r.wait / 60) + " دقيقة" : "رمز الأدمن غير صحيح", 1);
-    admSet(r.token); admPanel();
+    admSet(r.token);
+    if (ME) { admClose(); toast("تم دخول الأدمن، صلاحية كاملة"); if (location.hash !== "#/employees") location.hash = "#/employees"; else route(); } else admPanel();
   };
   $("#ago").onclick = go; $("#aw").focus();
   $("#aw").onkeydown = ev => { if (ev.key === "Enter") go() };
